@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+// prompting-catalog: stdio MCP that looks up layouts, specimens, App Kits and UI resources (ui_get also answers old template ids).
+// Reads only mcp/catalog.json (built by `npm run catalog`); no HTTP and no TypeScript at runtime,
+// so it works with :3000 off and on a remote host.
+import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+import { recommend } from "./recommend.mjs";
+import { KINDS, isBroadLayoutQuery, kitWithBase, searchAll } from "./search.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const CATALOG = JSON.parse(readFileSync(path.join(HERE, "catalog.json"), "utf8"));
+// Default is the repo's own .studio (not the caller's cwd), so logs land in one place on every machine.
+const STUDIO_DIR = process.env.STUDIO_DIR || path.join(HERE, "..", ".studio");
+const AGENT = process.env.STUDIO_AGENT_NAME || "agent";
+const HINT = "Đọc codePath để chép cách làm; dán promptSnippet vào spec.";
+const GU_HINT = "Chép 5 dòng 'Hợp đồng gu' trong brief vào spec trước khi dựng. Ghép thêm specimen (taste.mix) thì gu giữ màu, chữ, bố cục và luật cứng; specimen chỉ góp đúng phần ghi ở gives, không mang màu riêng vào. Phá luật cứng thì nói lý do trong báo cáo.";
+
+function log(entry) {
+  try {
+    mkdirSync(STUDIO_DIR, { recursive: true });
+    appendFileSync(path.join(STUDIO_DIR, "log.jsonl"), `${JSON.stringify({ at: new Date().toISOString(), op: "catalog", ...entry, by: AGENT })}\n`);
+  } catch {
+    // Logging must never break a lookup.
+  }
+}
+
+// Compact JSON without empty props: indentation and unused "" slots were ~half of a ui_kit answer.
+const json = (v) => JSON.stringify(v, (_k, x) => (x === "" ? undefined : x));
+const ok = (text) => ({ content: [{ type: "text", text }] });
+const fail = (text) => ({ content: [{ type: "text", text }], isError: true });
+
+/** Runs a tool body and logs {tool, query|id, ok, ms}. */
+function logged(tool, key, run) {
+  return async (args) => {
+    const start = Date.now();
+    let result;
+    try {
+      result = await run(args);
+    } catch (err) {
+      result = fail(`Lỗi khi tra catalog: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    // `_count` (ui_search hits) goes to the log only, so misses can be measured; never sent to the agent.
+    const { _count, ...sent } = result;
+    log({ tool, [key]: args[key], ok: !result.isError, ...(_count === undefined ? {} : { count: _count }), ms: Date.now() - start });
+    return sent;
+  };
+}
+
+
+/** `id | name | nameVi | kind`; kits/resources put their short Vietnamese label in the third column. */
+function line(kind, item, hint = "") {
+  const third = kind === "kit" ? `${item.category}, ${item.screens.length} màn`
+    : kind === "resource" ? item.use
+    : kind === "layout" ? item.nameVi + hint
+    : kind === "gu" ? item.tagline : item.nameVi;
+  return `${item.id} | ${item.name} | ${third} | ${kind}`;
+}
+
+const server = new McpServer(
+  { name: "prompting-catalog", version: "1.1.0" },
+  {
+    instructions:
+      "Tra một mẫu layout trước để giữ ngân sách mật độ, rồi mới tra khối lẻ. Chưa có gu thì ui_search kind 'gu' theo loại app, ui_get(id) rồi chốt hợp đồng gu. Dùng ui_search theo tên màn (kind layout) hoặc cảm giác và ui_get(id) để xem phần nên gập và thao tác phải giữ ngoài. Với specimen, đọc codePath và dùng promptSnippet. Dùng ui_kit(id) lấy màn, khối và brief 4 lớp cho cả app. Sau khi làm UI, chuyển sang prompting-studio (studio_capture, studio_check).",
+  },
+);
+
+server.registerTool(
+  "ui_search",
+  {
+    description:
+      "Tra layout trước để giữ ngân sách mật độ, rồi tìm khối lẻ (specimen, App Kit, nguồn UI) bằng cảm giác tiếng Việt hoặc thuật ngữ tiếng Anh. Không cần bật Prompting. Gọi trước khi tự đặt tên hay tự làm hiệu ứng/màn hình. Mỗi kết quả một dòng: id | name | nameVi | kind.",
+    inputSchema: {
+      query: z.string().min(1).describe("Ví dụ: 'nảy', 'trượt dưới', 'kính mờ', 'dashboard'"),
+      kind: z.enum(KINDS).optional().describe("Chỉ tìm một loại; bỏ trống = tất cả"),
+      limit: z.number().int().min(1).max(50).optional().describe("Số dòng tối đa, mặc định 8"),
+    },
+  },
+  logged("ui_search", "query", ({ query, kind, limit = 8 }) => {
+    const hint = isBroadLayoutQuery(query) ? " - Hãy thêm tên màn, ví dụ 'chat gọn' hoặc 'dashboard tối giản'" : "";
+    const lines = searchAll(query, CATALOG, { kind, limit }).map((r, i) => line(r.kind, r.item, i === 0 ? hint : ""));
+    const res = ok(lines.length ? lines.join("\n") : `Không thấy mục nào khớp "${query}". Thử lại một lần bằng từ hẹp hơn (tiếng Việt hoặc tiếng Anh) hoặc bỏ kind; vẫn không có thì nói rõ là không có mẫu, đừng trình bày như mẫu có thật.`);
+    return { ...res, _count: lines.length };
+  }),
+);
+
+server.registerTool("ui_recommend", {description:"ĐANG THỬ: 2 mẫu thường dùng + 2 thử mới theo việc, số mở/duyệt 30 ngày; không thay ui_get.", inputSchema:{query:z.string().min(1)}},logged("ui_recommend","query",async ({query})=>{const r=await recommend(query,{catalog:CATALOG});return ok(json({query:r.query,trial:true,components:r.components,unlinkedApprovals:r.unlinkedApprovals}))}));
+
+server.registerTool(
+  "ui_get",
+  {
+    description: "Lấy mẫu theo id từ ui_search. Layout có ngân sách mật độ, cách gom nút phụ, khi nào nên gập và thứ bắt buộc giữ bên ngoài. Specimen có spec, promptSnippet và codePath. Gu có hợp đồng 5 dòng (màu, chữ, bố cục, chuyển động, luật cứng) để chốt trước khi dựng. Cũng trả mẫu tầng kho (tier archive) mà ui_search không liệt kê.",
+    inputSchema: { id: z.string().min(1) },
+  },
+  logged("ui_get", "id", ({ id }) => {
+    const layout = CATALOG.layouts.find((l) => l.id === id);
+    if (layout) return ok(json({ kind: "layout", ...layout }));
+    const specimen = CATALOG.specimens.find((s) => s.id === id);
+    if (specimen) return ok(`${json({ kind: "specimen", ...specimen })}\n\n${HINT}`);
+    const kit = CATALOG.kits.find((k) => k.id === id);
+    if (kit) {
+      const summary = { kind: "kit", id: kit.id, name: kit.name, category: kit.category, platform: kit.platform, useWhen: kit.useWhen, collapse: kit.collapse, screens: kit.screens.map((s) => s.name) };
+      return ok(`${json(summary)}\n\nGọi ui_kit("${id}") để lấy khối của từng màn.`);
+    }
+    const template = CATALOG.templates.find((t) => t.id === id);
+    if (template) return ok(template.taste ? `${json({ kind: "gu", ...template })}\n\n${GU_HINT}` : json({ kind: "template", ...template }));
+    const resource = CATALOG.uiResources.find((r) => r.id === id);
+    if (resource) return ok(json({ kind: "resource", ...resource }));
+    return fail(`Không có mẫu id ${id}. Gọi ui_search trước.`);
+  }),
+);
+
+server.registerTool(
+  "ui_kit",
+  {
+    description: "Lấy một App Kit (app mẫu) dạng JSON: các màn, khối (type, props) và brief 4 lớp để dựng lại. Kit có `uses` được thêm màn nền tảng (đăng nhập, cài đặt, thông báo, trả phí, trạng thái) ở cuối, đánh dấu `from`.",
+    inputSchema: { id: z.string().min(1).describe("id kit, lấy từ ui_search với kind 'kit'") },
+  },
+  logged("ui_kit", "id", ({ id }) => {
+    const kit = CATALOG.kits.find((k) => k.id === id);
+    if (!kit) return fail(`Không có App Kit id ${id}. Gọi ui_search với kind "kit" trước. Các id: ${CATALOG.kits.map((k) => k.id).join(", ")}`);
+    return ok(json(kitWithBase(kit, CATALOG.kits)));
+  }),
+);
+
+await server.connect(new StdioServerTransport());

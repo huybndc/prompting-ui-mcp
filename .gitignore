@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+*.tsbuildinfo
+.studio/
+.forge-uploads/
+/.claude/mockup-ok
+
+# Next.js tự sinh lại khi chạy dev/build (đường dẫn đổi giữa .next/types và .next/dev/types)
+next-env.d.ts

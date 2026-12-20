@@ -1,0 +1,77 @@
+{
+  "Assistant": {
+    "fonts": ["Be Vietnam Pro", "JetBrains Mono"],
+    "colors": {
+      "--canvas": ["#f4f5f7", "#0d0e11", "#f3f4f0", "#111312", "#f8f3f4", "#141012", "#f2f5f8", "#0d1218", "#f6f4f1", "#131110", "#f4f3f8", "#100e16", "#f7f8fa", "#0b0d12", "#ffffff", "#000000"],
+      "--surface": ["#ebedf0", "#15171c", "#e7e9e3", "#191c1a", "#f0e5e8", "#1d171a", "#e3eaf2", "#141b24", "#ebe6df", "#1c1917", "#e7e4f1", "#18151f", "#eef1f6", "#131722", "#f4f4f5", "#111113"],
+      "--elevated": ["#ffffff", "#191c22", "#1f2320", "#241c20", "#18212c", "#221e1b", "#1e1a28", "#171c29", "#141416"],
+      "--ink": ["#111318", "#eceef2", "#171917", "#f0f2ee", "#1d1416", "#f4ecef", "#0f1a26", "#eaf1f8", "#1a1614", "#f3efea", "#16131f", "#efecf6", "#0f172a", "#f1f5f9", "#09090b", "#fafafa"],
+      "--muted": ["#646a73", "#8e94a0", "#636961", "#959c93", "#6f5f64", "#a8969c", "#5b6878", "#8fa0b3", "#6a625b", "#a39a91", "#655f78", "#9d96b0", "#64748b", "#94a3b8", "#71717a", "#a1a1aa", "#535963"],
+      "--signal": ["#ff4a00", "#ff5500", "#d97706", "#f59e0b", "#c2386c", "#ec6f9c", "#1d6bb0", "#5aa2e0", "#b0232f", "#e5545f", "#6a45c2", "#a68af0", "#1d4ed8", "#3b82f6", "#18181b", "#fafafa"],
+      "--ok": ["#15803d", "#22c55e", "#4f7758", "#6fa37a", "#b0577a", "#d98aa8", "#2f7fa8", "#5fb0d6", "#2f6b45", "#5fa57a", "#5b4a9e", "#e2bd5c", "#18181b", "#fafafa"]
+    },
+    "rules": {
+      "overused-font": "fonts",
+      "design-system-font": "fonts",
+      "design-system-color": "colors"
+    }
+  },
+  "Desk": {
+    "fonts": ["Geist Variable", "Geist Mono"],
+    "colors": {
+      "--bt-bg": ["#1f1f1f", "#ffffff"],
+      "--bt-ink": ["#d4d4d4", "#1f2430"],
+      "--bt-accent": ["#0078d4", "#1f5fe0"],
+      "--bt-run": ["#4daafc", "#1d4ed8"],
+      "--bt-ok": ["#4ec9b0", "#106534"],
+      "--bt-warn": ["#e2b93d", "#8a5200"],
+      "--bt-err": ["#f14c4c", "#c81e1e"],
+      "--k-accent": ["#5e6ad2", "#1f5fe0"],
+      "--k-bg": ["#151515", "#ffffff"],
+      "--k-ink": ["#f0f0f0", "#1f2430"],
+      "--k-approve": ["#1f5fe0"]
+    },
+    "rules": {
+      "overused-font": "fonts",
+      "design-system-font": "fonts",
+      "design-system-color": "colors"
+    }
+  },
+  "Notes": {
+    "fonts": ["SF Pro Text", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Be Vietnam Pro"],
+    "colors": {
+      "--brand": ["#2f586e"],
+      "--act-fg": ["#2f586e", "#8fb3c6"],
+      "--accent": ["#d93a3a"],
+      "--bg": ["#fff", "#141416"],
+      "--ink": ["#0d0d0d", "#ededef"],
+      "--side": ["#f4f7f9", "#191c1f"],
+      "--panel": ["#fff", "#18181a"]
+    },
+    "rules": {
+      "overused-font": "fonts",
+      "design-system-font": "fonts",
+      "design-system-color": "colors",
+      "design-system-radius": "radii"
+    },
+    "radii": ["2px"]
+  },
+  "Prompting": {
+    "fonts": ["Plus Jakarta Sans", "Newsreader", "JetBrains Mono"],
+    "colors": {
+      "--canvas": ["#f4f5f7", "#0d0e11", "#f7f8fa", "#0b0d12", "#eeeeeb", "#121312", "#ffffff", "#000000"],
+      "--surface": ["#ebedf0", "#15171c", "#eef1f6", "#131722", "#e4e4df", "#1b1c1a", "#fafafa", "#0e0e10"],
+      "--elevated": ["#ffffff", "#191c22", "#171c29", "#fafaf8", "#212220", "#0e0e10"],
+      "--ink": ["#111318", "#eceef2", "#0f172a", "#f1f5f9", "#171717", "#f2f2ee", "#09090b", "#fafafa"],
+      "--muted": ["#646a73", "#8e94a0", "#64748b", "#94a3b8", "#666660", "#96968e", "#71717a", "#a1a1aa"],
+      "--signal": ["#ff4a00", "#ff5500", "#1d4ed8", "#3b82f6", "#0f766e", "#14b8a6"],
+      "--frame": ["#111318", "#090a0c", "#0b1120", "#07090e", "#141413", "#0b0c0b", "#09090b", "#0e0e10"],
+      "--frame-ink": ["#f4f5f7", "#eceef2", "#f8fafc", "#f1f5f9", "#f5f5f3", "#f2f2ee", "#fafafa"]
+    },
+    "rules": {
+      "overused-font": "fonts",
+      "design-system-font": "fonts",
+      "design-system-color": "colors"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+[English](README.md) | **Tiếng Việt**
+
+# Prompting UI MCP
+
+Prompting cung cấp hai máy chủ MCP chạy trên máy của bạn. Agent có thể tìm mẫu giao diện, đọc mã mẫu rồi chụp màn hình dự án ở nhiều kích thước để kiểm tra kết quả.
+
+![Prompting UI MCP với biểu đồ có nút chọn khoảng thời gian, các công tắc và hai mẫu hiệu ứng nền trong Catalog](docs/images/01-cover.png)
+
+- **prompting-catalog** tìm bố cục, hiệu ứng và bộ màn hình bằng tiếng Việt hoặc tiếng Anh. Sau khi cài, bạn có thể tra mẫu khi mất mạng.[^catalog]
+- **prompting-studio** chụp trang, lưu từng phiên bản và trả ảnh cho agent xem lại. Bạn có thể kết nối thêm khi cần kiểm tra dự án đang chạy.
+
+## Kết nối Catalog
+
+Cài Node.js 24 rồi chạy `npm ci` trong thư mục gốc của repo. Trong phần cấu hình MCP của agent, thêm máy chủ kiểu stdio và đặt thư mục làm việc là thư mục gốc của repo.
+
+- Tên - `prompting-catalog`
+- Lệnh - `node mcp/catalog.mjs`
+
+Thử giao cho agent một việc.
+
+> Tìm mẫu giữ thanh tiêu đề ở mép trên khi cuộn danh sách. Đọc mã mẫu rồi giải thích nên đặt vùng cuộn ở đâu. Chưa sửa code.
+
+Agent có thể gọi `ui_search` với `{"query":"sticky header"}` rồi gọi `ui_get` với `{"id":"sticky-header"}`. Kết quả có thông số CSS, câu mô tả ngắn và `codePath` trỏ tới mã React mẫu. Nếu cần cả bộ màn hình, lấy mã bộ mẫu từ kết quả tìm kiếm rồi gọi `ui_kit`.
+
+![Catalog trả về position: sticky và top: 0. Khi cuộn danh sách nhạc mẫu, bài Solar Echo dịch lên một hàng còn tiêu đề Track list vẫn ở nguyên vị trí.](docs/images/02-catalog.png)
+
+## Kết nối thêm Studio
+
+Để chụp màn hình, mở terminal riêng tại thư mục gốc của repo và chạy API cục bộ. Trên Linux, cài Chromium bằng lệnh đầu tiên hoặc đặt `STUDIO_CHROMIUM` trỏ tới tệp chạy Chromium có sẵn.
+
+```sh
+npx playwright-core install --only-shell chromium
+npm run dev -- --hostname 127.0.0.1
+```
+
+Thêm máy chủ stdio thứ hai với cùng thư mục làm việc.
+
+- Tên - `prompting-studio`
+- Lệnh - `node mcp/studio.mjs`
+- Đặt `PROMPTING_URL` là `http://127.0.0.1:3000` trong cấu hình MCP. Khi gọi `studio_capture`, truyền địa chỉ trang của dự án cần kiểm tra.[^api]
+
+Yêu cầu agent chụp trang của bạn ở cả ba kích thước. Trong ví dụ dưới đây, khi màn hình hẹp lại, trình phát nhạc chuyển từ bên trái lên trên danh sách bài hát.
+
+![Studio chụp cùng một danh sách nhạc ở ba kích thước 1280 × 720, 810 × 1080 và 402 × 874.](docs/images/03-studio.png)
+
+Để so sánh trang trước và sau khi sửa, giữ nguyên `app`, `name`, `state` và thiết bị. Gọi `studio_list_screens` với `all: true` để lấy mã của cả hai phiên bản rồi dùng `studio_get_screen` để xem từng ảnh.
+
+## Dữ liệu và quyền truy cập
+
+- Chỉ mở API trên máy của bạn. Chỉ chụp trang bạn có quyền xem. Agent có thể gửi ảnh và kết quả gọi công cụ tới nhà cung cấp dịch vụ.
+- Mặc định, thư mục `.studio` lưu nhật ký, ảnh và nhận xét. Muốn đổi nơi lưu, đặt cùng một giá trị `STUDIO_DIR` cho API và cả hai máy chủ MCP.
+- Dùng tài khoản bạn có quyền sử dụng và tuân thủ điều khoản của từng nhà cung cấp.
+
+## Giấy phép và ghi công
+
+[Apache License 2.0](LICENSE) - [Thông báo bản quyền](NOTICE) - [Nguồn bên thứ ba](THIRD_PARTY_NOTICES.md)
+
+## Tác giả
+
+Quang Huy Dao at Chung-Ang University - huybndc@gmail.com
+
+[^catalog]: Repo có sẵn dữ liệu tìm kiếm. Nếu sửa dữ liệu mẫu, chạy `npm run catalog` để cập nhật.
+[^api]: Catalog chạy độc lập. Studio cần API để chụp và lưu ảnh. Riêng `studio_check` chạy trực tiếp trên máy và cần Impeccable 4.1.0 cùng Chromium.

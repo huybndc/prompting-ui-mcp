@@ -1,0 +1,8 @@
+// ĐANG THỬ, bắt đầu 2026-12-06. Chưa phải công thức tối ưu.
+export const WINDOW_DAYS=30,DAY_MS=86400000;
+// Duyệt > độ hợp việc > mở mẫu; giới hạn lượt mở tránh tự củng cố mẫu hay dùng.
+export const WEIGHTS=Object.freeze({approved:40,rejected:-50,change:-20,opened:.25,relevance:10,core:1});
+export const OPEN_CAP=20,REGULAR_COUNT=2,EXPLORE_COUNT=2;
+export function ageWeight(at,now){const age=(now-Date.parse(at))/DAY_MS;return Number.isFinite(age)&&age>=0?Math.max(0,1-age/WINDOW_DAYS):0}
+export function scoreCandidate(item,relevance,events,now){const counts={opened:0,approved:0,rejected:0,change:0},weighted={...counts};for(const e of events){if(e.id!==item.id||!(e.type in counts))continue;const w=ageWeight(e.at,now);if(!w)continue;counts[e.type]++;weighted[e.type]+=w}const score=WEIGHTS.relevance*relevance+(item.tier==='archive'?0:WEIGHTS.core)+WEIGHTS.opened*Math.min(OPEN_CAP,weighted.opened)+WEIGHTS.approved*weighted.approved+WEIGHTS.rejected*weighted.rejected+WEIGHTS.change*weighted.change;return {...item,relevance,score:Number(score.toFixed(3)),counts}}
+export function rankCandidates(candidates,events,now){const sorted=candidates.filter(c=>c.relevance>0).map(c=>scoreCandidate(c.item,c.relevance,events,now)).sort((a,b)=>b.score-a.score||b.relevance-a.relevance||a.id.localeCompare(b.id));const regular=sorted.slice(0,REGULAR_COUNT),used=new Set(regular.map(c=>c.id));const explore=sorted.filter(c=>!used.has(c.id)).sort((a,b)=>a.counts.opened-b.counts.opened||a.counts.approved-b.counts.approved||b.relevance-a.relevance||b.score-a.score||a.id.localeCompare(b.id)).slice(0,EXPLORE_COUNT);return [...regular.map(c=>({...c,label:'thường dùng'})),...explore.map(c=>({...c,label:'thử mới'}))]}

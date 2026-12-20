@@ -1,0 +1,39 @@
+{
+  "name": "prompting",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local MCP servers for coding agents to find UI patterns and capture screens for review.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "catalog": "node scripts/build-catalog.mjs",
+    "pretest": "npm run catalog",
+    "test": "vitest run",
+    "check:prompting": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/checkPrompting.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@paper-design/shaders-react": "^0.0.82",
+    "framer-motion": "^14.14.0",
+    "lucide-react": "^1.80.0",
+    "next": "^16.4.6",
+    "playwright-core": "^1.58.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.10",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "license": "Apache-2.0"
+}

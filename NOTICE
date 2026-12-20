@@ -1,0 +1,9 @@
+Prompting
+Copyright 2026 Quang Huy Dao at Chung-Ang University - huybndc@gmail.com
+
+Licensed under the Apache License, Version 2.0 (LICENSE).
+
+Includes adaptations from Magic UI and HyperUI (MIT). The app uses Paper
+Shaders and sharp (Apache-2.0), libvips (LGPL-3.0-or-later), caniuse-lite
+(CC-BY-4.0), Lucide (ISC and MIT) and six Google Fonts (SIL OFL 1.1).
+See THIRD_PARTY_NOTICES.md for credits, licenses and the dependency list.

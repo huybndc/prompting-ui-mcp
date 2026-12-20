@@ -1,0 +1,27 @@
+import { NextResponse } from "next/server";
+import { readPrefs, writePrefs } from "@/lib/studio-store";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  return NextResponse.json(await readPrefs());
+}
+
+export async function PUT(request: Request) {
+  const raw = await request.text().catch(() => "");
+  if (raw.length > 100_000) {
+    return NextResponse.json({ error: "Dữ liệu preset quá lớn" }, { status: 413 });
+  }
+  let body: { presets?: unknown };
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return NextResponse.json({ error: "JSON không hợp lệ" }, { status: 400 });
+  }
+  if (!Array.isArray(body?.presets)) {
+    return NextResponse.json({ error: "presets phải là mảng" }, { status: 400 });
+  }
+  const saved = await writePrefs({ presets: body.presets });
+  return NextResponse.json(saved);
+}
