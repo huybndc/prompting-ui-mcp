@@ -24,7 +24,7 @@ function loadCatalog() {
     layouts: { id: string; name: string; nameVi: string }[];
     kits: { id: string; screens: { name: string; blocks: { type: string }[] }[]; brief: string }[];
     templates: { id: string; brief: string }[];
-    meta: { generatedAt: string; counts: Record<string, number> };
+    meta: { counts: Record<string, number> };
   };
 }
 
@@ -34,7 +34,8 @@ describe("mcp/catalog.json", () => {
     expect(c.specimens.length).toBe(SPECIMENS.length);
     expect(c.kits.length).toBe(KITS.length);
     expect(c.meta.counts.specimens).toBe(SPECIMENS.length);
-    expect(c.meta.generatedAt).toMatch(/^\d{4}-\d\d-\d\dT/);
+    // No build timestamp: the same sources must give the same file, so public exports are reproducible.
+    expect(Object.keys(c.meta)).toEqual(["counts"]);
     expect(c.kits.every((k) => k.brief.length > 0 && k.screens.length > 0)).toBe(true);
     expect(c.templates.every((t) => t.brief.length > 0)).toBe(true);
   });

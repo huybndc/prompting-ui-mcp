@@ -81,18 +81,18 @@ const templates = DESIGN_TEMPLATES.map((t) => ({
 
 const catalog = {
   meta: {
-    generatedAt: new Date().toISOString(),
     counts: { layouts: layouts.length, specimens: specimens.length, kits: kits.length, templates: templates.length, uiResources: UI_RESOURCES.length },
   },
   // No glossary: no MCP tool reads it (removed 29/11; the app keeps src/data/glossary.ts).
   layouts, specimens, kits, templates, uiResources: UI_RESOURCES,
 };
 
-// Rewrite only when the data changed, so `npm test` (pretest) leaves git clean.
+// No timestamp: the same data gives the same bytes, so `npm test` (pretest) leaves git clean
+// and two public exports of one commit have the same tree.
 const out = path.join(ROOT, "mcp", "catalog.json");
-const strip = (c) => JSON.stringify({ ...c, meta: { ...c.meta, generatedAt: null } });
+const body = `${JSON.stringify(catalog, null, 1)}\n`;
 let unchanged = false;
-try { unchanged = strip(JSON.parse(readFileSync(out, "utf8"))) === strip(catalog); } catch { /* first build or old format */ }
-if (!unchanged) writeFileSync(out, `${JSON.stringify(catalog, null, 1)}\n`);
+try { unchanged = readFileSync(out, "utf8") === body; } catch { /* first build */ }
+if (!unchanged) writeFileSync(out, body);
 const missing = specimens.filter((s) => !s.codePath).map((s) => s.id);
 console.log(`mcp/catalog.json ${unchanged ? "không đổi" : "đã ghi"}: ${JSON.stringify(catalog.meta.counts)}${missing.length ? `; codePath trống: ${missing.join(", ")}` : ""}`);
