@@ -5,6 +5,7 @@ import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { homedir } from "node:os";
 import { compactCoverage, compactQueue, compactScreens } from "./compact.mjs";
+import { phoneFindings } from "./phone-check.mjs";
 import { detectWithDensity } from "./density-check.mjs";
 import { IMPECCABLE_VERSION, checkTargetUrl, findBrowser, findImpeccableCli, runDetect, analyzeFindings } from "./design-check.mjs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -377,7 +378,7 @@ server.registerTool(
   "studio_check",
   {
     description:
-      "Quét kỹ thuật trên URL bằng impeccable. Đo mật độ DOM riêng, chỉ cảnh báo mềm. Bộ quét phát hiện chữ quá nhỏ, tương phản thấp, card lồng card, padding chật, font dùng quá nhiều… Trả lỗi gom theo loại, nặng trước. Gọi sau khi sửa UI và sau studio_capture. Sửa lỗi mới rồi gọi lại. Chỉ quét localhost (hoặc STUDIO_ALLOWED_HOSTS).",
+      "Sau studio_capture, quét URL bằng Impeccable và kiểm điện thoại (vùng bấm, cỡ chữ ô nhập, tràn ngang, chồng chữ, console). Gom lỗi nặng trước, báo mật độ riêng. Chỉ localhost hoặc STUDIO_ALLOWED_HOSTS.",
     inputSchema: {
       url: z.string().describe("Trang cần chấm, ví dụ http://localhost:3000/studio"),
       app: z.string().trim().optional().describe("Lọc theo design system của Assistant, Desk, Notes hoặc Prompting"),
@@ -414,10 +415,11 @@ server.registerTool(
     }
     try {
       const first = firstScan(url, app, scope);
-      const { rows, layout } = await detectWithDensity(runDetect({ cli, browser, url: target.url, scope }), {
+      const { rows, layout, phone } = await detectWithDensity(runDetect({ cli, browser, url: target.url, scope }), {
         url: target.url, app, capturedId, compareUrl: compare?.url, screenId, dir: STUDIO_DIR, browser, allowed,
       });
-      const { summary, findings, ignored } = analyzeFindings(rows, {
+      const mobile = phone ? phoneFindings(phone, scope) : [];
+      const { summary, findings, ignored } = analyzeFindings([...rows, ...mobile], {
         url: target.url, limit, app, firstScan: await first, measured: layout.measured,
       });
       const bySeverity = { error: 0, warning: 0, info: 0 };
@@ -425,8 +427,8 @@ server.registerTool(
         bySeverity[severity === "error" || severity === "warning" ? severity : "info"]++;
       }
       const total = findings.length;
-      await log({ ok: true, findings: total, total, techErrors: total, bySeverity, ignored, layoutWarnings: layout.warnings.length });
-      return text([summary, capturedId ? "Kỹ thuật quét URL - mật độ theo ảnh " + capturedId : "", layout.text].filter(Boolean).join("\n"));
+      await log({ ok: true, findings: total, total, techErrors: total, phoneErrors: phone ? mobile.length : null, bySeverity, ignored, layoutWarnings: layout.warnings.length });
+      return text([summary, phone ? "" : "Chưa kiểm được điện thoại", capturedId ? "Kỹ thuật quét URL - mật độ theo ảnh " + capturedId : "", layout.text].filter(Boolean).join("\n"));
     } catch (err) {
       const error = err instanceof Error ? err.message : String(err);
       return fail(error, "runtime");

@@ -1502,3 +1502,171 @@
   body:has(.mrev) header a[href="/"] .font-mono { font-size: 11px; letter-spacing: 0.095em; }
   .mrev-task-tx em, .mrev-fhead-name, .mrev-panel .mrev-sub { font-family: var(--font-mono); }
 }
+
+/* Review has its own full-width layout. Size it against the space left by
+   the scrollbar, not 100vw inside the site's centered reading column. */
+body > main:has(.mrev) {
+  max-width: none;
+  padding-inline: 0;
+}
+body > main > .w-screen:has(.mrev) {
+  width: 100%;
+  margin-inline: 0;
+}
+
+@media (max-width: 699px) {
+  /* Keep the 32px faces centered inside rectangular 44px hit boxes.
+     The negative margins consume existing gaps, not the next target. */
+  body:has(.mrev) > header > div > a[href="/"] {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    margin-block: -6px;
+  }
+  body:has(.mrev) > header > div > div > button,
+  .mrev-bar .mrev-rbtn,
+  .mrev-rail .mrev-chip,
+  .mrev-rail .mrev-task-x {
+    --face-inset: 5px -1px;
+    --face-bg: var(--elevated);
+    --face-line: var(--hairline-strong);
+    height: 44px;
+    min-width: 44px;
+    border-color: transparent;
+    border-radius: 0;
+    background: transparent;
+    isolation: isolate;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: var(--face-inset);
+      border-radius: 999px;
+      background: var(--face-bg);
+      border: 1px solid var(--face-line);
+      pointer-events: none;
+      z-index: -1;
+    }
+  }
+  body:has(.mrev) > header > div > div > button,
+  .mrev-bar .mrev-rbtn,
+  .mrev-rail .mrev-chip {
+    position: relative;
+    margin-block: -6px;
+  }
+  body:has(.mrev) > header > div > div > button {
+    --face-bg: var(--surface);
+  }
+  body:has(.mrev) > header > div > div > button:not([role]),
+  .mrev-bar .mrev-rbtn {
+    --face-inset: 5px;
+    margin-inline: -6px;
+  }
+  body:has(.mrev) > header > div > div > button:not([role]):not(:hover) {
+    --face-line: var(--hairline);
+  }
+  .mrev-bar .mrev-rbtn:hover {
+    --face-line: var(--ink);
+  }
+  .mrev-rail .mrev-task-x {
+    --face-inset: 3px;
+    top: 2px;
+    right: 2px;
+  }
+  .mrev-rail .mrev-chips {
+    row-gap: 13px;
+  }
+  .mrev-rail .mrev-chip.on {
+    --face-bg: var(--ink);
+    --face-line: var(--ink);
+  }
+  .mrev-rail .mrev-chip:hover:not(.on) {
+    background: transparent;
+    --face-bg: var(--surface);
+  }
+  .mrev-search input {
+    height: 44px;
+    margin-block: -10px;
+    font-size: 16px;
+  }
+
+  /* The scrollports must also be 44px high, otherwise the ends of the
+     hit boxes are clipped. Paint the track on the stationary parent. */
+  .mrev-bar,
+  .mrev-rail {
+    position: relative;
+    isolation: isolate;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 12px 14px auto;
+      height: 40.75px;
+      background: var(--elevated);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: -1;
+    }
+  }
+  .mrev-bar::before {
+    top: 10px;
+    right: 56px;
+  }
+  .mrev-seg[role="tablist"] {
+    flex-shrink: 0;
+    height: 44px;
+    margin-block: -1.625px;
+    padding: 0 4px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .mrev-seg[role="tablist"] button {
+    height: 44px;
+    position: relative;
+    isolation: isolate;
+    border-radius: 0;
+    background: none;
+    &.on::before {
+      content: "";
+      position: absolute;
+      inset: 5.625px 0;
+      background: var(--ink);
+      border-radius: 999px;
+      z-index: -1;
+    }
+  }
+}
+@media (width < 640px) {
+  body:has(.mrev) > header nav {
+    height: 44px;
+    margin-block: -2px -2.5px;
+    padding: 0 4px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+  body:has(.mrev) > header nav a {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    border-radius: 0;
+    & > .absolute {
+      inset-block: 6.25px;
+    }
+  }
+  body:has(.mrev) > header > div {
+    position: relative;
+    isolation: isolate;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: auto 14px 10px;
+      height: 39.5px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      pointer-events: none;
+      z-index: -1;
+    }
+  }
+}

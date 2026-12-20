@@ -2,6 +2,10 @@
 
 Prompting includes or adapts code from the projects below. Their licences require keeping this notice.
 
+## Impeccable 4.1.0 - Apache License 2.0
+
+[Impeccable](https://github.com/pbakaus/impeccable) - Copyright 2025 Paul Bakaus. Studio runs the separately installed `impeccable detect` CLI. The CLI is not bundled with Prompting. [License](https://www.apache.org/licenses/LICENSE-2.0).
+
 ## Paper Shaders - Apache License 2.0
 - Source: https://github.com/paper-design/shaders (npm `@paper-design/shaders-react`)
 - Used in: `src/components/specimens/shaders.tsx` (installed as a dependency, not modified).

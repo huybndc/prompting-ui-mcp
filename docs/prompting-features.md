@@ -39,7 +39,7 @@ Phần agent tự làm giao diện. Mỗi công cụ phải có trong `mcp/` và
 | `mcp-ui-kit` | Lấy màn, khối và brief 4 lớp của một App Kit | `"ui_kit"` | `ui_kit` |
 | `mcp-studio-capture` | Đo mật độ sau bước cuối và chụp trên 3 thiết bị, nhận `screenId` làm mốc | `"studio_capture"` | `studio_capture` |
 | `mcp-studio-upload` | Đưa ảnh tự chụp vào thư viện `/studio` | `"studio_upload"` | `studio_upload` |
-| `mcp-studio-check` | Quét URL bằng impeccable, lọc theo `app`, đo mật độ và so mốc app thật | `"studio_check"` | `studio_check` |
+| `mcp-studio-check` | Quét URL bằng Impeccable, kiểm điện thoại, lọc theo `app`, đo mật độ và so mốc app thật | `"studio_check"` | `studio_check` |
 | `mcp-studio-review` | Agent tự nhận xét màn đã chụp | `"studio_review"` | `studio_review(` |
 | `mcp-studio-get-screen` | Xem lại ảnh đã lưu | `"studio_get_screen"` | `studio_get_screen` |
 | `mcp-studio-list` | Liệt kê app và màn đã lưu | `"studio_list_screens"` | `studio_list_screens` |
@@ -53,7 +53,7 @@ Phần agent tự làm giao diện. Mỗi công cụ phải có trong `mcp/` và
 ### Đọc mật độ trong Studio
 
 - `studio_capture` lưu số đo ngay trước mỗi PNG, kể cả khi chụp nhiều trạng thái hoặc toàn trang. Mỗi ảnh có mã riêng. Ảnh cũ hoặc ảnh tải lên chỉ có PNG sẽ không có số đo.
-- `studio_check(url, app?, scope?, limit?, capturedId?, compareUrl?, screenId?)` luôn quét kỹ thuật trên URL. Mặc định đo DOM lúc tải URL ở 1280 × 800. Truyền `capturedId` để đọc đúng mật độ sau tương tác. Chọn một mốc app thật cùng màn, trạng thái và dữ liệu bằng `compareUrl` hoặc mã ảnh `screenId`. Khi đo URL với ảnh, Studio dùng kích thước của ảnh theo CSS. Hai số đo khác kích thước không được so với nhau.
+- `studio_check(url, app?, scope?, limit?, capturedId?, compareUrl?, screenId?)` luôn quét kỹ thuật trên URL. Kiểm vùng bấm 44 × 44 px, chữ ô nhập từ 16 px, tràn ngang, chồng chữ và lỗi console ở 402 × 874 hoặc khổ CSS của ảnh iPhone (ưu tiên `capturedId`, rồi `screenId`). Mật độ mặc định đo ở 1280 × 800. Truyền `capturedId` để đọc đúng mật độ sau tương tác. Chọn một mốc app thật cùng màn, trạng thái và dữ liệu bằng `compareUrl` hoặc mã ảnh `screenId`. Khi đo URL với ảnh, Studio dùng kích thước của ảnh theo CSS. Hai số đo khác kích thước không được so với nhau.
 - `app` chọn bộ font và màu gốc của Assistant, Desk, Notes hoặc Prompting. Chỉ bỏ qua phát hiện trùng cả quy tắc và giá trị. Từ 20 lỗi còn lại cùng loại trong lần quét thành công đầu tiên theo URL, app và phạm vi, Studio nhắc kiểm tra khung dùng chung.
 - Các số đo gồm khối có nền, viền hoặc bóng chiếm từ 2% màn hình, tỷ lệ diện tích khối phụ trước vùng chính sau khi gộp phần chồng nhau, số điều khiển ngang cấp, số cỡ chữ và màu nhấn. Dùng `data-primary` để chỉ rõ vùng chính. Studio cũng tìm ô nhập lớn nhất và vùng `main`.
 - Khi phần phụ tăng và ô nhập hoặc nút chính ra ngoài màn hay bị che, Studio gợi ý thu gọn. `layoutWarnings` đếm cảnh báo riêng với lỗi kỹ thuật. Thiếu mốc vẫn xem được số đo và tình trạng thao tác. Cảnh báo không chặn chụp hoặc quét.

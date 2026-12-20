@@ -1,9 +1,13 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { afterAll, beforeAll, expect, it } from "vitest";
+// @ts-expect-error plain .mjs
+import { findBrowser } from "../mcp/design-check.mjs";
 
 const client = new Client({ name: "check-test", version: "1" });
 let dir: string;
@@ -14,6 +18,9 @@ beforeAll(async () => {
   await writeFile(cli, `
     const route = new URL(process.argv.at(-1)).pathname.slice(1);
     if (route === "clean") console.log("[]");
+    else if (route === "phone") console.log(JSON.stringify([
+      { antipattern: "low-contrast", severity: "warning", snippet: "contrast" }
+    ]));
     else if (route === "design") console.log(JSON.stringify([
       { antipattern: "overused-font", snippet: "Plus Jakarta Sans", severity: "warning" },
       ...Array(20).fill({ antipattern: "tiny-text", severity: "error" })
@@ -59,7 +66,7 @@ it("describes mockup naming only on the read-only review queue", async () => {
 it("clarifies the scope in instructions and on a clean scan", async () => {
   const { response, log } = await check("clean");
   expect(client.getInstructions()).toContain("chưa chấm bố cục và mật độ");
-  expect(response.content).toEqual([{ type: "text", text: "Không thấy lỗi kỹ thuật trên trang đã quét - chưa chấm bố cục và mật độ\nChưa đo bố cục - Chưa có mốc so app thật" }]);
+  expect(response.content).toEqual([{ type: "text", text: "Không thấy lỗi kỹ thuật trên trang đã quét - chưa chấm bố cục và mật độ\nChưa kiểm được điện thoại\nChưa đo bố cục - Chưa có mốc so app thật" }]);
   expect(log).toMatchObject({ ok: true, findings: 0, total: 0, techErrors: 0, layoutWarnings: 0 });
 });
 
@@ -101,4 +108,60 @@ it("không mở URL mốc ngoài danh sách cho phép", async () => {
   } });
   expect(result.isError).toBe(true);
   expect(JSON.stringify(result.content)).toContain("STUDIO_ALLOWED_HOSTS");
+});
+
+it("đo điện thoại trên URL thật, gộp lỗi với Impeccable trước khi xếp mức và đếm", async () => {
+  const server = createServer((_, res) => {
+    res.setHeader("content-type", "text/html; charset=utf-8");
+    res.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+      <style>
+        * { margin:0; padding:0; box-sizing:border-box }
+        button,input,label { display:block; width:44px; height:44px; font-size:16px }
+        #small,button:disabled { width:32px; height:32px }
+        #wide { width:532px; height:1px }
+        #a,#b { position:absolute; top:300px; left:10px }
+        #under,#menu { position:absolute; top:350px; background:white }
+      </style>
+      <button id="small">A</button><button id="fits">B</button><button disabled>C</button>
+      <input id="tiny" style="font-size:15px"><input id="normal">
+      <input id="fixed" readonly style="font-size:12px">
+      <label><input type="checkbox" style="width:18px;height:18px"></label>
+      <div id="wide"></div><span id="a">Alpha</span><span id="b">Bravo</span>
+      <div id="under">Back</div><div id="menu">Menu</div>
+      <script>if (screen.width === 402 && screen.height === 874) console.error("phone fixture");
+        if (screen.width === 390 && screen.height === 844) throw new Error("saved size");</script>`);
+  });
+  await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+  const phone = new Client({ name: "phone-test", version: "1" });
+  try {
+    await phone.connect(new StdioClientTransport({
+      command: process.execPath, args: ["mcp/studio.mjs"],
+      env: { STUDIO_DIR: dir, IMPECCABLE_CLI: join(dir, "detect.cjs"), IMPECCABLE_BROWSER: findBrowser() },
+    }));
+    const url = "http://127.0.0.1:" + (server.address() as AddressInfo).port + "/phone";
+    const result = await phone.callTool({ name: "studio_check", arguments: { url } });
+    const out = (result.content as { text: string }[])[0].text;
+    expect.soft(out).toContain("[error] phone-touch (1 chỗ)");
+    expect.soft(out).toContain("button#small @0,0 32×32 px");
+    expect.soft(out).not.toMatch(/#fits|#normal|#fixed|#menu/);
+    expect.soft(out).toMatch(/phone-width[\s\S]*div#wide @0,\d+ 532×1 px - 532 > 402 px/);
+    expect.soft(out).toMatch(/phone-font[\s\S]*input#tiny @\d+,\d+ 44×44 px.*15 px/);
+    expect.soft(out).toMatch(/phone-overlap \(1 chỗ\)[\s\S]*span#a.*span#b/);
+    expect.soft(out).toMatch(/phone-console[\s\S]*402×874 px @\/phone:\d+:\d+ - phone fixture/);
+    expect.soft(out).toMatch(/phone-width[\s\S]*\[warning\] low-contrast/);
+    const log = JSON.parse((await readFile(join(dir, "log.jsonl"), "utf8")).trim().split("\n").at(-1)!);
+    expect(log).toMatchObject({ ok: true, total: 6, techErrors: 6, phoneErrors: 5, bySeverity: { error: 5, warning: 1 } });
+
+    const density = { width: 390, height: 844, blocks: 2, controls: 3, beforePct: 0, fontSizes: 1, accents: 1, issues: [] };
+    const shot = { id: "saved", app: "Demo", device: "iphone", density };
+    await writeFile(join(dir, "index.json"), JSON.stringify({ screens: [shot] }));
+    const saved = await phone.callTool({ name: "studio_check", arguments: { url, capturedId: shot.id } });
+    const report = (saved.content as { text: string }[])[0].text;
+    expect(report).toMatch(/390×844 px @\/phone:\d+:\d+ - saved size/);
+    expect(report).toContain("532 > 390 px");
+    expect(report).toContain("Mật độ 390×844 - 2 khối nổi");
+  } finally {
+    await phone.close();
+    server.close();
+  }
 });

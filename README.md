@@ -8,6 +8,7 @@ Prompting gives coding agents two local MCP servers for UI work. An agent can fi
 
 - **prompting-catalog** searches layouts, interactions and app kits in English or Vietnamese. It works offline after installation.[^catalog]
 - **prompting-studio** captures pages, saves versions and returns screenshots to the agent for review. Add it when you need to check a running project.
+- After a capture, your agent can run `studio_check` to scan the live page with Impeccable and check for small tap targets, small text in form fields and horizontal overflow on phones.
 
 ## Connect Catalog
 
@@ -60,4 +61,4 @@ To compare a page before and after a change, reuse the same `app`, `name`, `stat
 Quang Huy Dao at Chung-Ang University - huybndc@gmail.com
 
 [^catalog]: The source tree includes the search index. Run `npm run catalog` after editing the catalog data.
-[^api]: Catalog needs no HTTP service. Studio uses the API to capture and store screens. The optional `studio_check` tool runs locally and requires Impeccable 4.1.0 and Chromium.
+[^api]: Catalog needs no HTTP service. Studio uses the API to capture and store screens. The checks run locally with Chromium and Impeccable 4.1.0. If Impeccable is outside the npx cache, set `IMPECCABLE_CLI` to the path of its CLI script.

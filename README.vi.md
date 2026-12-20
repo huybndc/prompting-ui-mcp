@@ -8,6 +8,7 @@ Prompting cung cấp hai máy chủ MCP chạy trên máy của bạn. Agent có
 
 - **prompting-catalog** tìm bố cục, hiệu ứng và bộ màn hình bằng tiếng Việt hoặc tiếng Anh. Sau khi cài, bạn có thể tra mẫu khi mất mạng.[^catalog]
 - **prompting-studio** chụp trang, lưu từng phiên bản và trả ảnh cho agent xem lại. Bạn có thể kết nối thêm khi cần kiểm tra dự án đang chạy.
+- Chụp xong, agent có thể gọi `studio_check` để quét trang đang chạy bằng Impeccable và kiểm tra vùng bấm, cỡ chữ trong ô nhập và phần tràn ngang trên điện thoại.
 
 ## Kết nối Catalog
 
@@ -60,4 +61,4 @@ Yêu cầu agent chụp trang của bạn ở cả ba kích thước. Trong ví 
 Quang Huy Dao at Chung-Ang University - huybndc@gmail.com
 
 [^catalog]: Repo có sẵn dữ liệu tìm kiếm. Nếu sửa dữ liệu mẫu, chạy `npm run catalog` để cập nhật.
-[^api]: Catalog chạy độc lập. Studio cần API để chụp và lưu ảnh. Riêng `studio_check` chạy trực tiếp trên máy và cần Impeccable 4.1.0 cùng Chromium.
+[^api]: Catalog chạy độc lập. Studio cần API để chụp và lưu ảnh. Để kiểm tra giao diện trên máy, bạn cần Chromium và Impeccable 4.1.0. Nếu cài Impeccable ngoài bộ nhớ đệm của npx, đặt `IMPECCABLE_CLI` trỏ tới tệp CLI đã cài.
