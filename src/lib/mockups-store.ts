@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
+import type { Dirent } from "node:fs";
 import { appendFile, lstat, mkdir, readFile, readdir, realpath, rename, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -241,6 +242,31 @@ function matchDocsForTask(taskFolderName: string, docs: ScannedDoc[]): ScannedDo
   return docs.filter(doc => matchesDoc(doc.index, taskFolderName));
 }
 
+function isReviewDirectory(entry: Dirent) {
+  return entry.isDirectory() && !entry.isSymbolicLink() && !/^[._]/.test(entry.name);
+}
+
+// Only a device-prefixed file can make a project folder itself a legacy task.
+function identifiesTask(name: string, isFeature: boolean) {
+  return isFeature || hasDevicePrefix(name);
+}
+
+// Reserve device codes and unique short labels first. The base-name sort makes
+// tie breaking stable across approval renames, even for home.png and home.gif.
+function disambiguateFileCodes(files: MockupFile[]) {
+  const counts = new Map<string, number>();
+  for (const { code } of files) counts.set(code, (counts.get(code) ?? 0) + 1);
+  const needsFullName = (file: MockupFile) => file.device === "other" && counts.get(file.code)! > 1;
+  const used = new Set(files.filter(f => !needsFullName(f)).map(f => f.code));
+  for (const file of files.filter(needsFullName)) {
+    const stem = removeSelectedPrefix(file.name).replace(/\.[^.]+$/, "") || "file";
+    let code = stem;
+    for (let n = 2; used.has(code); n++) code = `${stem}-${n}`;
+    file.code = code;
+    used.add(code);
+  }
+}
+
 async function scanSingleTaskDir(opts: {
   realRoot: string;
   dirAbs: string;
@@ -282,8 +308,8 @@ async function scanSingleTaskDir(opts: {
     .map((ent) => ({ ent, type: getMockupFileType(ent.name) }))
     .filter((x): x is { ent: (typeof entries)[number]; type: NonNullable<ReturnType<typeof getMockupFileType>> } => x.type !== null);
 
-  // Hide "strange" folders early BEFORE stat-ing every file (decision #6).
-  if (!candidates.some((c) => hasDevicePrefix(c.ent.name))) {
+  const isFeature = opts.group !== null;
+  if (!candidates.some((c) => identifiesTask(c.ent.name, isFeature))) {
     return null;
   }
 
@@ -312,7 +338,7 @@ async function scanSingleTaskDir(opts: {
     if (item) rawFiles.push(item);
   }
 
-  if (!rawFiles.some((f) => hasDevicePrefix(f.rawName))) {
+  if (!rawFiles.some((f) => identifiesTask(f.rawName, isFeature))) {
     return null;
   }
 
@@ -351,6 +377,7 @@ async function scanSingleTaskDir(opts: {
     }),
   );
 
+  disambiguateFileCodes(files);
   const fileRefs: ScannedFileRef[] = files.map((file) => {
     const raw = rawFiles.find((r) => r.id === file.id)!;
     return {
@@ -417,14 +444,14 @@ async function readEnteredTimes(): Promise<Map<string, number>> {
 // Count completed folders for the chip without stat-ing files or matching notes.
 async function countCompleted(dir: string, depth = 0): Promise<number> {
   const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
-  if (depth && entries.some(e => e.isFile() && hasDevicePrefix(e.name) && getMockupFileType(e.name))) return 1;
+  if (depth && entries.some(e => e.isFile() && getMockupFileType(e.name) && identifiesTask(e.name, depth === 2))) return 1;
   if (depth === 2) return 0;
-  const counts = await Promise.all(entries.filter(e => e.isDirectory() && !e.isSymbolicLink())
+  const counts = await Promise.all(entries.filter(isReviewDirectory)
     .map(e => countCompleted(path.join(dir, e.name), depth + 1)));
   return counts.reduce((sum, n) => sum + n, 0);
 }
 
-/** Scan UI_LAB_DIR freshly (depth <= 2, skipping symlinks and non-device-NN folders). */
+/** Scan legacy tasks and project/feature folders, skipping symlinks and hidden directories. */
 export async function scanUiLab(opts?: {
   uiLabDir?: string;
   studioDir?: string;
@@ -481,7 +508,7 @@ export async function scanUiLab(opts?: {
     }
     await Promise.all(
       entries.map(async (ent) => {
-        if (ent.isSymbolicLink() || !ent.isDirectory()) return;
+        if (!isReviewDirectory(ent)) return;
         if (!done && ent.name === "Completed") return;
         const dirAbs = path.join(containerAbs, ent.name);
         const relPosix = relPrefix ? `${relPrefix}/${ent.name}` : ent.name;
@@ -511,7 +538,7 @@ export async function scanUiLab(opts?: {
         }
         await Promise.all(
           subEntries.map(async (sub) => {
-            if (sub.isSymbolicLink() || !sub.isDirectory()) return;
+            if (!isReviewDirectory(sub)) return;
             const subAbs = path.join(dirAbs, sub.name);
             const subRel = `${relPosix}/${sub.name}`;
             const child = await scanSingleTaskDir({
@@ -831,11 +858,10 @@ export async function renameMockupFileApproval(opts: {
 
   const primaryNextRawName = opts.approve ? addSelectedPrefix(rawName) : removeSelectedPrefix(rawName);
   const nowIso = new Date().toISOString();
-  const parsed = parseMockupFilename(primaryNextRawName);
   const what =
     expandFolder && completed.length > 1
-      ? `duyệt ${parsed.code} (cả thư mục, ${completed.length} file)`
-      : `${opts.approve ? "duyệt" : "bỏ duyệt"} ${parsed.code}`;
+      ? `duyệt ${ref.file.code} (cả thư mục, ${completed.length} file)`
+      : `${opts.approve ? "duyệt" : "bỏ duyệt"} ${ref.file.code}`;
 
   await mutateReviewsStore((store) => {
     const cur: MockupTaskReviewState = store.tasks[ref.taskId] ?? { requests: [], answers: {}, log: [] };

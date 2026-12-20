@@ -267,7 +267,7 @@ export function sortMockupFiles<T extends Pick<MockupFile, "name" | "device">>(l
     if (devOrder[pa.device] !== devOrder[pb.device]) {
       return devOrder[pa.device] - devOrder[pb.device];
     }
-    return a.name.localeCompare(b.name, "vi");
+    return pa.baseName.localeCompare(pb.baseName, "vi");
   });
 }
 

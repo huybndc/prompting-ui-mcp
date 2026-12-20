@@ -322,7 +322,7 @@ server.registerTool(
   "studio_review_queue",
   {
     description:
-      "Read-only view of the UI Lab mockup review queue (open tasks, statuses, _Selected- files, change requests, and answered questions). Agents cannot approve mockups through MCP.",
+      "Read-only UI Lab review queue with statuses, change requests and answers. Save .png, .gif or .html files in UI_LAB_DIR/<project>/<feature>/ (default root ~/Desktop/UI Lab). Avoid folder names starting with . or _. Device prefixes like laptop-01, ipad-01 or phone-01 are optional. _Selected- marks approved files. Agents cannot approve through MCP.",
     inputSchema: {
       scope: z.enum(["open", "done", "all"]).optional().describe("Which list to return (default 'open')"),
       project: z.string().optional().describe("Only one project, e.g. 'Desk'"),

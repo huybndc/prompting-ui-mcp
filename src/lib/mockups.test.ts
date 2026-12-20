@@ -15,6 +15,7 @@ import {
   removeSelectedPrefix,
   resolveReviewKeyAction,
   sameFilenameNfc,
+  sortMockupFiles,
 } from "./mockups";
 import {
   addMockupChangeRequest,
@@ -42,6 +43,17 @@ afterEach(async () => {
 });
 
 describe("mockups pure helpers", () => {
+  it("keeps the base name order and file codes when approval changes a filename", () => {
+    const order = (names: string[]) => sortMockupFiles(
+      names.map(name => ({ name, device: parseMockupFilename(name).device })),
+    ).map(({ name }) => {
+      const { baseName, code } = parseMockupFilename(name);
+      return [baseName, code];
+    });
+    const files = ["a.png", "b.gif", "c.html", "phone-01-a.png", "phone-01-b.png"];
+    expect(order(files.map((name, i) => i === 2 || i === 4 ? addSelectedPrefix(name) : name))).toEqual(order(files));
+  });
+
   it("parses device-NN filenames, _Selected- prefix, and classifies non-standard files as other", () => {
     const a = parseMockupFilename("laptop-02-bản phương án B.png");
     expect(a.approved).toBe(false);
@@ -201,7 +213,7 @@ describe("mockups-store on temporary UI Lab & .studio directories", () => {
     expect(loaded.allowedHosts).toEqual(["box.example.com"]);
   });
 
-  it("scans valid tasks, hides non-device-NN folders, handles nested groups, and blocks symlinks/path escapes", async () => {
+  it("scans legacy tasks and nested features while blocking symlinks and path escapes", async () => {
     const uiLab = await makeTempDir("uilab-scan-");
     const studioDir = await makeTempDir("studio-scan-");
     const outsideDir = await makeTempDir("outside-secret-");
@@ -217,10 +229,14 @@ describe("mockups-store on temporary UI Lab & .studio directories", () => {
     await writeFile(path.join(taskDir, "notes.md"), "should be ignored");
     await symlink(secretFile, path.join(taskDir, "laptop-09-symlink.png"));
 
-    // 2. Strange folder without device-NN files -> must be hidden
+    // A loose project image must not hide its children. At feature depth random.png is now a mockup.
     const strangeDir = path.join(uiLab, "AIDT");
     await mkdir(path.join(strangeDir, "screenshots"), { recursive: true });
-    await writeFile(path.join(strangeDir, "screenshots", "random.png"), "NOPE");
+    await writeFile(path.join(strangeDir, "logo.png"), "LOGO");
+    await writeFile(path.join(strangeDir, "screenshots", "random.png"), "PNG");
+    await mkdir(path.join(strangeDir, "docs"));
+    await writeFile(path.join(strangeDir, "docs", "notes.md"), "ignored");
+    await symlink(outsideDir, path.join(strangeDir, "linked"));
 
     // 3. Symlinked directory pointing outside -> must be skipped
     await symlink(outsideDir, path.join(uiLab, "EscapedLink"));
@@ -236,7 +252,8 @@ describe("mockups-store on temporary UI Lab & .studio directories", () => {
     await writeFile(path.join(doneDir, "_Selected-laptop-01-ok.png"), "DONE");
 
     const scan = await scanUiLab({ uiLabDir: uiLab, studioDir, skipDocs: true });
-    expect(scan.openTasks.map((t) => t.name).sort()).toEqual(["Màn con (27-11)", "Việc thử (27-11)"]);
+    expect(scan.openTasks.map((t) => t.name).sort()).toEqual(["Màn con (27-11)", "Việc thử (27-11)", "screenshots"]);
+    expect(scan.openTasks.find(t => t.name === "screenshots")?.files.map(f => f.name)).toEqual(["random.png"]);
     expect(scan.doneTasks.map((t) => t.name)).toEqual(["Đã xong (26-11)"]);
 
     const mainTask = scan.openTasks.find((t) => t.name === "Việc thử (27-11)")!;
@@ -255,6 +272,79 @@ describe("mockups-store on temporary UI Lab & .studio directories", () => {
     expect(await readMockupFileBuffer({ fileId: "../../../etc/passwd", uiLabDir: uiLab, studioDir })).toBeNull();
     const validRead = await readMockupFileBuffer({ fileId: mainTask.files[1].id, uiLabDir: uiLab, studioDir });
     expect(validRead?.buffer.toString()).toBe("PNG1");
+  });
+
+  it("uses the same depth and hidden directory rules for open tasks, Completed and its fast count", async () => {
+    const opts = { uiLabDir: await makeTempDir("lab-depth-"), studioDir: await makeTempDir("studio-depth-"), skipDocs: true };
+    for (const root of [opts.uiLabDir, path.join(opts.uiLabDir, "Completed")]) {
+      for (const rel of [
+        "App/logo.png", "App/Landing/home.png", "App/Animation/demo.gif", "App/Preview/page.html",
+        "App/Notes/readme.md", "App/Deep/Child/home.png", "Loose/other.html", "Legacy/phone-01.png",
+        ".hidden/phone-01.png", "_old/phone-01.png", "App/.cache/phone-01.png", "App/_old/phone-01.png",
+      ]) {
+        const file = path.join(root, rel);
+        await mkdir(path.dirname(file), { recursive: true });
+        await writeFile(file, "mockup");
+      }
+    }
+    const full = await scanUiLab(opts);
+    const fast = await scanUiLab({ ...opts, openOnly: true });
+    for (const tasks of [full.openTasks, full.doneTasks, fast.openTasks]) {
+      expect(tasks.map(t => t.name).sort()).toEqual(["Animation", "Landing", "Legacy", "Preview"]);
+    }
+    expect(fast.doneCount).toBe(full.doneTasks.length);
+    expect(fast.doneTasks).toEqual([]);
+  });
+
+  async function approveDashboardV2() {
+    const opts = { uiLabDir: await makeTempDir("lab-order-"), studioDir: await makeTempDir("studio-order-"), skipDocs: true };
+    const dir = path.join(opts.uiLabDir, "App", "Dashboard");
+    await mkdir(dir, { recursive: true });
+    const names = ["dashboard-home-v1.png", "dashboard-home-v2.png"];
+    for (const name of names) await writeFile(path.join(dir, name), name);
+    const before = (await scanUiLab(opts)).openTasks[0];
+    expect(before?.files.map(f => f.name)).toEqual(names);
+    const curFile = before.files[1];
+    const result = await renameMockupFileApproval({
+      ...opts, fileId: curFile.id, expectedName: names[1], approve: true,
+      actor: { who: "test", via: "loopback" },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error(result.error);
+    return { opts, names, before, curFile, result };
+  }
+
+  it("approves the second loose file with a shared 14-character prefix without changing order or codes", async () => {
+    const { opts, names, before, curFile, result } = await approveDashboardV2();
+    expect(curFile.code).not.toBe(before.files[0].code);
+    expect(result.file.code).toBe(curFile.code);
+    expect(result.task.log[0].what).toContain(curFile.code);
+    const after = (await scanUiLab(opts)).openTasks[0];
+    expect(after.files.map(f => f.name)).toEqual([names[0], addSelectedPrefix(names[1])]);
+    expect(after.files.map(f => f.code)).toEqual(before.files.map(f => f.code));
+    expect(after.files.map(f => f.approved)).toEqual([false, true]);
+  });
+
+  it("keeps the review tab's code lookup on v2 after a rename", async () => {
+    const { curFile, result, names } = await approveDashboardV2();
+    const updated = result.task;
+    const sameFile = updated.files.find(f => f.code === curFile.code);
+    expect(sameFile?.name).toBe(addSelectedPrefix(names[1]));
+    expect(sameFile?.id).toBe(result.file.id);
+  });
+
+  it("distinguishes identical stems across formats without changing device or unrelated short codes", async () => {
+    const opts = { uiLabDir: await makeTempDir("lab-stems-"), studioDir: await makeTempDir("studio-stems-"), skipDocs: true };
+    const dir = path.join(opts.uiLabDir, "App", "Home");
+    await mkdir(dir, { recursive: true });
+    for (const name of ["home.png", "home.gif", "home.html", "home-2.png", "phone-01-home.png", "overview-long-title.png"]) {
+      await writeFile(path.join(dir, name), name);
+    }
+    const { files } = (await scanUiLab(opts)).openTasks[0];
+    expect(new Set(files.map(f => f.code)).size).toBe(files.length);
+    expect(files.find(f => f.device === "phone")?.code).toBe("phone-01");
+    expect(files.find(f => f.name === "home-2.png")?.code).toBe("home-2");
+    expect(files.find(f => f.name === "overview-long-title.png")?.code).toBe("overview-long-");
   });
 
   it("renames _Selected- safely on temp dir: handles NFD/NFC, 409 conflicts, existing target, and Completed read-only", async () => {

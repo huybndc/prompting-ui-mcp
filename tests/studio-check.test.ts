@@ -45,6 +45,17 @@ async function check(route: string) {
   return { response, log: logs[0] };
 }
 
+it("describes mockup naming only on the read-only review queue", async () => {
+  const { tools } = await client.listTools();
+  const folder = "UI_LAB_DIR/<project>/<feature>/";
+  expect(client.getInstructions()).not.toContain(folder);
+  const descriptions = tools.filter(tool => tool.description?.includes(folder));
+  expect(descriptions.map(tool => tool.name)).toEqual(["studio_review_queue"]);
+  for (const term of [".png", ".gif", ".html", "optional", "laptop-01", "ipad-01", "phone-01", "_Selected-"]) {
+    expect(descriptions[0].description).toContain(term);
+  }
+});
+
 it("clarifies the scope in instructions and on a clean scan", async () => {
   const { response, log } = await check("clean");
   expect(client.getInstructions()).toContain("chưa chấm bố cục và mật độ");
