@@ -46,6 +46,13 @@ Yêu cầu agent chụp trang của bạn ở cả ba kích thước. Trong ví 
 
 Để so sánh trang trước và sau khi sửa, giữ nguyên `app`, `name`, `state` và thiết bị. Gọi `studio_list_screens` với `all: true` để lấy mã của cả hai phiên bản rồi dùng `studio_get_screen` để xem từng ảnh.
 
+## Quy trình gợi ý
+1. Tra mẫu trước khi vẽ.
+2. Sửa xong thì chụp đủ ba cỡ.
+3. Chạy `studio_check`, sửa lỗi rồi chụp lại.
+4. Việc lớn thì nhờ thêm một agent khác xem ảnh.
+5. Mockup cần duyệt thì để người duyệt, agent chỉ đọc kết quả.
+
 ## Dữ liệu và quyền truy cập
 
 - Chỉ mở API trên máy của bạn. Chỉ chụp trang bạn có quyền xem. Agent có thể gửi ảnh và kết quả gọi công cụ tới nhà cung cấp dịch vụ.

@@ -46,6 +46,13 @@ Ask the agent to capture your page at all three sizes. In this sample playlist, 
 
 To compare a page before and after a change, reuse the same `app`, `name`, `state` and device. Use `studio_list_screens` with `all: true` to find both versions and `studio_get_screen` to inspect each image.
 
+## Suggested loop
+1. Search the catalog before you design.
+2. After a change, capture all three sizes.
+3. Run `studio_check`, fix what it finds, capture again.
+4. For bigger changes, ask a second agent to review the shots.
+5. Leave mockup approval to a person. Agents only read the result.
+
 ## Local data and access
 
 - Keep the API on loopback. Only capture pages you have permission to inspect. Screenshots and tool results may be shared with your agent provider.
