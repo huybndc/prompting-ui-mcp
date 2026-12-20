@@ -671,7 +671,7 @@ const RAW_SPECIMENS: Omit<SpecimenMeta, "tier" | "devices">[] = [
     category: "overlays",
     scope: "section",
     layer: "frontend",
-    keywords: ["trượt dưới", "kéo xuống", "tấm dưới", "mobile", "bottom sheet", "drawer", "vaul", "drag"],
+    keywords: ["trượt dưới", "kéo xuống", "tấm dưới", "bottom sheet", "drawer", "vaul", "drag"],
     spec: "drag=\"y\" · dismiss if offset > 120px or velocity > 500 · spring damping: 30",
     ipa: "/ˈbɑːtəm ʃiːt/",
     pronounce: "sheet",
@@ -2518,6 +2518,9 @@ export function searchSpecimens(query: string, list: SpecimenMeta[] = SPECIMENS)
     ["keo tu day", "bottom sheet"], ["truot tu duoi", "bottom sheet"],
     ["giu nguyen tren cung", "sticky header"], ["ghim dau trang", "sticky header"],
     ["cho du lieu", "skeleton"], ["khung cho", "skeleton"], ["luu tu dong", "autosave"],
+    ["dialog", "modal"], ["alert", "toast"], ["badge", "pill"],
+    ["sparkline", "chart"], ["summary chart", "chart"], ["textarea", "input"],
+    ["keyboard shortcut", "command palette"],
   ];
   const aliases = phrases.filter(([phrase]) => containsWord(q, phrase)).map(([, alias]) => alias);
   // Words that say "a screen" but not which one must not decide a match (same list in mcp/search.mjs).

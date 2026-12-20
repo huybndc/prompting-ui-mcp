@@ -1,7 +1,7 @@
 {
  "meta": {
   "counts": {
-   "layouts": 8,
+   "layouts": 37,
    "specimens": 161,
    "kits": 29,
    "templates": 15,
@@ -21,11 +21,6 @@
     "task input",
     "compact input"
    ],
-   "source": {
-    "project": "Assistant",
-    "title": "Trợ lý cục bộ MVP (14-12)",
-    "variant": "_Selected-laptop-03-Bản 1.png"
-   },
    "primary": "Nhập việc, chọn tệp và chạy ngay trong cùng một khung.",
    "densityBudget": {
     "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
@@ -54,11 +49,6 @@
     "chat input",
     "group suggestions"
    ],
-   "source": {
-    "project": "Desk",
-    "title": "Nghiên cứu Orca (13-12)",
-    "variant": "_Selected-laptop-25-Chi tiết phiên - Bản chọn - Tối.png"
-   },
    "primary": "Đọc hội thoại trong một vùng cuộn và trả lời ở đáy màn.",
    "densityBudget": {
     "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
@@ -85,11 +75,6 @@
     "split view",
     "đọc cạnh danh sách"
    ],
-   "source": {
-    "project": "Desk",
-    "title": "Báo cáo phiên 4 - Laptop (14-12)",
-    "variant": "_Selected-laptop-03-Bản 1.png"
-   },
    "primary": "Chọn báo cáo bên trái và đọc chi tiết bên phải mà vẫn giữ vị trí trong danh sách.",
    "densityBudget": {
     "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
@@ -116,11 +101,6 @@
     "sidebar",
     "navigation rail"
    ],
-   "source": {
-    "project": "Desk",
-    "title": "Nút thu gọn thanh bên (14-12)",
-    "variant": "_Selected-laptop-04-Bản 1 - Thu gọn.png"
-   },
    "primary": "Giao việc ở giữa màn với thanh điều hướng thu thành một cột biểu tượng.",
    "densityBudget": {
     "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
@@ -146,11 +126,6 @@
     "control panel",
     "overview"
    ],
-   "source": {
-    "project": "Desk",
-    "title": "Trang Tổng quan mới (14-12)",
-    "variant": "_Selected-laptop-03-Bản 1.png"
-   },
    "primary": "Bắt đầu việc ngay trên bảng phiên, chọn chế độ trong cùng khung nhập.",
    "densityBudget": {
     "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
@@ -177,11 +152,6 @@
     "quick question",
     "hộp nổi"
    ],
-   "source": {
-    "project": "Desk",
-    "title": "Hỏi nhanh và gộp mở phiên (13-12)",
-    "variant": "_Selected-laptop-07-Bản 1 - Hộp mở phiên, chọn Hỏi nhanh.png"
-   },
    "primary": "Đặt một câu hỏi trong hộp nổi trên màn đang làm, không mở thêm bảng bên cạnh.",
    "densityBudget": {
     "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
@@ -209,11 +179,6 @@
     "comparison",
     "mockup review"
    ],
-   "source": {
-    "project": "Prompting",
-    "title": "Nút Trả lời (14-12)",
-    "variant": "_Selected-laptop-03-Bản 1.html"
-   },
    "primary": "Xem ảnh so sánh ở giữa và trả lời trong cột phải mà vẫn thấy ảnh.",
    "densityBudget": {
     "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
@@ -240,11 +205,6 @@
     "phone review",
     "review on mobile"
    ],
-   "source": {
-    "project": "Desk",
-    "title": "Duyệt trong Desk 3 - Duyệt trên iPhone (14-12)",
-    "variant": "_Selected-phone-04-Bản 2.png"
-   },
    "primary": "Xem một ảnh mỗi lần và chọn bản bằng thanh trả lời ở đáy màn.",
    "densityBudget": {
     "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
@@ -258,6 +218,760 @@
    "collapse": {
     "when": "Khi bàn phím mở, thu hàng ảnh nhỏ thành số thứ tự và cho vùng xem ảnh cuộn riêng.",
     "keepVisible": "Giữ bản đang chọn và nút Gửi phía trên bàn phím. Luôn thấy ghi chú đang nhập và lỗi gửi."
+   }
+  },
+  {
+   "id": "layout-kit-saas",
+   "kitId": "saas",
+   "name": "SaaS workspace layout",
+   "nameVi": "Bố cục quản trị SaaS",
+   "aliases": [
+    "bố cục saas",
+    "saas layout",
+    "màn quản trị saas",
+    "bảng chỉ số saas"
+   ],
+   "primary": "Theo dõi chỉ số chính và xử lý bản ghi trong cùng một không gian làm việc.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Hàng KPI tóm tắt",
+     "Biểu đồ xu hướng"
+    ],
+    "secondaryMenu": "Gom xuất báo cáo, lọc nâng cao và tùy chỉnh cột vào menu đầu bảng."
+   },
+   "collapse": {
+    "when": "Khi chiều ngang hẹp, gộp các thẻ KPI thành dải cuộn ngang và ẩn cột phụ của bảng.",
+    "keepVisible": "Giữ thanh tìm kiếm, bộ lọc đang bật và nút tạo mới ở đầu vùng dữ liệu."
+   }
+  },
+  {
+   "id": "layout-kit-shop",
+   "kitId": "shop",
+   "name": "Online store layout",
+   "nameVi": "Bố cục cửa hàng web",
+   "aliases": [
+    "bố cục cửa hàng",
+    "storefront layout",
+    "trang thương mại điện tử",
+    "ecommerce web layout"
+   ],
+   "primary": "Lướt danh mục nổi bật và chọn sản phẩm vào giỏ trong ít lần bấm.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Khối nổi bật đầu trang",
+     "Lưới sản phẩm"
+    ],
+    "secondaryMenu": "Đưa bộ lọc chi tiết và sắp xếp phụ vào menu cạnh thanh lọc danh mục."
+   },
+   "collapse": {
+    "when": "Khi mở trên màn nhỏ, gập thanh lọc thành nút Lọc mở ngăn kéo và chuyển lưới sang 2 cột.",
+    "keepVisible": "Giữ ô tìm kiếm, số lượng trong giỏ hàng và giá sản phẩm luôn rõ ràng."
+   }
+  },
+  {
+   "id": "layout-kit-shopm",
+   "kitId": "shopm",
+   "name": "Mobile store layout",
+   "nameVi": "Bố cục cửa hàng di động",
+   "aliases": [
+    "bố cục cửa hàng app",
+    "mobile shop layout",
+    "mua sắm điện thoại",
+    "app bán hàng"
+   ],
+   "primary": "Tìm nhanh món cần mua và thêm vào giỏ bằng một tay trên màn hình dọc.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Banner ưu đãi gọn",
+     "Lưới sản phẩm 2 cột"
+    ],
+    "secondaryMenu": "Gom bộ lọc giá và phân loại chi tiết vào menu lọc trên đầu danh sách."
+   },
+   "collapse": {
+    "when": "Khi cuộn danh sách, thu gọn banner khuyến mãi để dành chỗ cho thẻ sản phẩm.",
+    "keepVisible": "Giữ ô tìm kiếm ở đỉnh màn và biểu tượng giỏ hàng có số đếm luôn thấy được."
+   }
+  },
+  {
+   "id": "layout-kit-social",
+   "kitId": "social",
+   "name": "Social feed layout",
+   "nameVi": "Bố cục mạng xã hội",
+   "aliases": [
+    "bố cục mạng xã hội",
+    "social feed layout",
+    "bảng tin cộng đồng",
+    "feed mobile"
+   ],
+   "primary": "Đọc bài đăng theo luồng dọc và tương tác nhanh ngay dưới từng bài.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Thanh chuyển mục Đang theo dõi / Khám phá",
+     "Thẻ bài đăng"
+    ],
+    "secondaryMenu": "Đưa báo cáo, sao chép liên kết và ẩn bài vào menu ba chấm ở góc bài viết."
+   },
+   "collapse": {
+    "when": "Gập chuỗi bình luận dài còn 2 dòng xem trước, chỉ mở toàn bộ khi bấm vào bài.",
+    "keepVisible": "Giữ nút đăng bài, tên tác giả và hàng nút tương tác chính dưới mỗi thẻ."
+   }
+  },
+  {
+   "id": "layout-kit-habit",
+   "kitId": "habit",
+   "name": "Habit tracker layout",
+   "nameVi": "Bố cục theo dõi thói quen",
+   "aliases": [
+    "bố cục thói quen",
+    "habit tracker layout",
+    "màn hình thói quen",
+    "check-in hằng ngày"
+   ],
+   "primary": "Đánh dấu hoàn thành các thói quen hôm nay chỉ bằng một chạm.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Dải chọn ngày trong tuần",
+     "Danh sách thói quen hôm nay"
+    ],
+    "secondaryMenu": "Đưa chỉnh sửa lịch lặp, lưu trữ và thống kê dài hạn vào menu từng thói quen."
+   },
+   "collapse": {
+    "when": "Khi danh sách dài, gập nhóm thói quen đã hoàn thành xuống cuối màn hình.",
+    "keepVisible": "Giữ ngày đang xem, tiến độ hoàn thành hôm nay và nút thêm thói quen mới."
+   }
+  },
+  {
+   "id": "layout-kit-bank",
+   "kitId": "bank",
+   "name": "Wallet and banking layout",
+   "nameVi": "Bố cục ví và ngân hàng",
+   "aliases": [
+    "bố cục ví điện tử",
+    "banking layout",
+    "màn hình số dư",
+    "ví tài chính"
+   ],
+   "primary": "Xem ngay số dư khả dụng và thực hiện chuyển tiền hoặc nạp rút an toàn.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Hàng thao tác nhanh",
+     "Danh sách giao dịch gần đây"
+    ],
+    "secondaryMenu": "Đưa sao kê, hạn mức thẻ và cài đặt bảo mật vào menu tiện ích."
+   },
+   "collapse": {
+    "when": "Gập chi tiết mã giao dịch và phí trong từng dòng, chỉ bung khi chạm vào giao dịch.",
+    "keepVisible": "Giữ tổng số dư (kèm nút ẩn/hiện), nút Chuyển tiền và trạng thái lỗi kết nối."
+   }
+  },
+  {
+   "id": "layout-kit-landing",
+   "kitId": "landing",
+   "name": "Product landing layout",
+   "nameVi": "Bố cục landing sản phẩm",
+   "aliases": [
+    "bố cục landing",
+    "product landing layout",
+    "trang giới thiệu sản phẩm",
+    "hero landing"
+   ],
+   "primary": "Truyền đạt giá trị cốt lõi ở khung đầu tiên và dẫn thẳng tới một hành động chính.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Khối lợi ích chính",
+     "Bảng giá tóm tắt"
+    ],
+    "secondaryMenu": "Đưa các liên kết phụ và tài liệu vào menu điều hướng gọn trên đầu trang."
+   },
+   "collapse": {
+    "when": "Trên màn nhỏ, xếp chồng hình minh họa xuống dưới tiêu đề và gập bảng so sánh gói.",
+    "keepVisible": "Giữ tiêu đề chính, mô tả 1–2 câu và nút hành động chính nổi bật trước khi cuộn."
+   }
+  },
+  {
+   "id": "layout-kit-landing-saas",
+   "kitId": "landing-saas",
+   "name": "SaaS landing layout",
+   "nameVi": "Bố cục landing SaaS",
+   "aliases": [
+    "bố cục landing saas",
+    "saas landing layout",
+    "trang bán phần mềm",
+    "marketing saas"
+   ],
+   "primary": "Thuyết phục bằng tiêu đề rõ ràng, bằng chứng tin cậy và nút dùng thử ngay.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Dải logo tin cậy",
+     "Khối tính năng nổi bật"
+    ],
+    "secondaryMenu": "Gom nhóm trang con, tài liệu và tài nguyên vào menu điều hướng trên cùng."
+   },
+   "collapse": {
+    "when": "Gập mục hỏi đáp thường gặp thành danh sách thu gọn và rút gọn thanh thông báo đầu trang.",
+    "keepVisible": "Giữ thanh điều hướng có nút Bắt đầu, thông điệp chính và nút dùng thử trong khung đầu."
+   }
+  },
+  {
+   "id": "layout-kit-docs",
+   "kitId": "docs",
+   "name": "Blog and docs layout",
+   "nameVi": "Bố cục blog và tài liệu",
+   "aliases": [
+    "bố cục tài liệu",
+    "docs layout",
+    "trang đọc bài",
+    "blog reader layout"
+   ],
+   "primary": "Đọc nội dung dài thoải mái với độ rộng dòng dễ nhìn và mục lục rõ ràng.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Cột mục lục bài viết",
+     "Thanh chuyển bài trước / sau"
+    ],
+    "secondaryMenu": "Đưa tùy chọn cỡ chữ, sao chép liên kết và tải trang vào menu trên đầu bài."
+   },
+   "collapse": {
+    "when": "Khi màn hình hẹp dưới 1024 px, gập mục lục thành nút mở ngăn kéo ở đầu bài.",
+    "keepVisible": "Giữ tiêu đề bài, thanh tìm kiếm tài liệu và vị trí đọc hiện tại khi mở mục lục."
+   }
+  },
+  {
+   "id": "layout-kit-chat",
+   "kitId": "chat",
+   "name": "AI chat workspace layout",
+   "nameVi": "Bố cục chat trợ lý AI",
+   "aliases": [
+    "bố cục chat ai",
+    "ai chat layout",
+    "trợ lý hội thoại",
+    "khung hỏi đáp ai"
+   ],
+   "primary": "Bắt đầu câu hỏi ngay lập tức kèm đính kèm tệp hoặc giọng nói trong cùng ô nhập.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Khối trạng thái trống gợi ý ngắn",
+     "Thanh đính kèm tệp và micro"
+    ],
+    "secondaryMenu": "Gom chọn mô hình, lịch sử cũ và xuất hội thoại vào menu ở đầu khung chat."
+   },
+   "collapse": {
+    "when": "Khi đã gửi tin đầu tiên, ẩn khối gợi ý mở đầu để toàn bộ màn dành cho luồng hội thoại.",
+    "keepVisible": "Giữ ô nhập cố định dưới đáy, nút Gửi, nút Dừng tạo và thông báo lỗi kèm Thử lại."
+   }
+  },
+  {
+   "id": "layout-kit-study",
+   "kitId": "study",
+   "name": "Study workspace layout",
+   "nameVi": "Bố cục học tập",
+   "aliases": [
+    "bố cục học tập",
+    "study layout",
+    "màn hình ôn tập",
+    "ứng dụng học"
+   ],
+   "primary": "Bắt đầu phiên học hoặc mở ngay môn cần ôn trong vài giây.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Đồng hồ tập trung",
+     "Danh sách môn học"
+    ],
+    "secondaryMenu": "Đưa quản lý kỳ học, thống kê giờ học và cài đặt nhắc nhở vào menu góc trên."
+   },
+   "collapse": {
+    "when": "Khi đang bật phiên học hoặc làm bài tập, thu gọn lịch tuần để tập trung vào câu hỏi.",
+    "keepVisible": "Giữ tên môn đang chọn, tiến độ bài hiện tại và nút Tiếp tục học."
+   }
+  },
+  {
+   "id": "layout-kit-agent",
+   "kitId": "agent",
+   "name": "Agent orchestration layout",
+   "nameVi": "Bố cục điều phối agent",
+   "aliases": [
+    "bố cục điều phối agent",
+    "agent board layout",
+    "bảng phiên agent",
+    "quản lý phiên ai"
+   ],
+   "primary": "Theo dõi các phiên đang chạy và xử lý ngay mục đang chờ xác nhận.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Hàng chỉ số phiên và hạn mức",
+     "Danh sách phiên cần chú ý"
+    ],
+    "secondaryMenu": "Đưa cấu hình thư mục, đổi mô hình và lệnh dọn phiên vào menu cuối mỗi dòng."
+   },
+   "collapse": {
+    "when": "Gập các phiên đang rảnh hoặc đã xong thành một dòng đếm, chỉ mở khi cần đối chiếu.",
+    "keepVisible": "Giữ thẻ chờ xác nhận ở đầu danh sách, ô giao việc mới và trạng thái hạn mức."
+   }
+  },
+  {
+   "id": "layout-kit-transcript",
+   "kitId": "transcript",
+   "name": "Live transcript layout",
+   "nameVi": "Bố cục ghi âm và phụ đề",
+   "aliases": [
+    "bố cục ghi âm",
+    "transcript layout",
+    "phụ đề trực tiếp",
+    "màn hình nghe giảng"
+   ],
+   "primary": "Theo dõi lời nói chuyển thành phụ đề song ngữ theo thời gian thực khi đang ghi.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Sóng âm thanh trực tiếp",
+     "Thanh điều khiển ghi âm"
+    ],
+    "secondaryMenu": "Gom chọn nguồn micro, ngôn ngữ dịch và xuất bản ghi vào menu đầu màn."
+   },
+   "collapse": {
+    "when": "Khi màn nhỏ, chuyển chế độ song ngữ từ hai cột cạnh nhau sang xen kẽ từng đoạn.",
+    "keepVisible": "Giữ nút Ghi / Tạm dừng, chỉ báo âm lượng đang thu và đoạn phụ đề mới nhất."
+   }
+  },
+  {
+   "id": "layout-kit-notes",
+   "kitId": "notes",
+   "name": "Notes workspace layout",
+   "nameVi": "Bố cục ghi chú",
+   "aliases": [
+    "bố cục ghi chú",
+    "notes layout",
+    "trình soạn thảo ghi chú",
+    "cây thư mục ghi chú"
+   ],
+   "primary": "Tìm nhanh ghi chú trong cây thư mục và viết ngay không bị rối thanh công cụ.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Cây thư mục bên trái",
+     "Thanh chuyển tab ghi chú"
+    ],
+    "secondaryMenu": "Đưa xuất Markdown, lịch sử phiên bản và di chuyển thư mục vào menu của ghi chú."
+   },
+   "collapse": {
+    "when": "Khi tập trung viết hoặc màn hẹp, gập cây thư mục thành nút mở nhanh ở góc trái.",
+    "keepVisible": "Giữ tiêu đề ghi chú, trạng thái đã lưu tự động và thanh định dạng gọn."
+   }
+  },
+  {
+   "id": "layout-kit-tasks",
+   "kitId": "tasks",
+   "name": "Task board layout",
+   "nameVi": "Bố cục quản lý công việc",
+   "aliases": [
+    "bố cục công việc",
+    "kanban layout",
+    "bảng công việc",
+    "task board layout"
+   ],
+   "primary": "Nhìn rõ tiến độ từng việc theo cột trạng thái và kéo thả cập nhật ngay.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Thanh chuyển chế độ Bảng / Danh sách",
+     "Các cột Kanban"
+    ],
+    "secondaryMenu": "Gom lọc theo người phụ trách, nhãn ưu tiên và lưu trữ việc cũ vào menu lọc."
+   },
+   "collapse": {
+    "when": "Trên màn nhỏ, hiển thị từng cột theo tab ngang thay vì ép nhiều cột chật chội.",
+    "keepVisible": "Giữ nút thêm việc mới, số lượng việc mỗi cột và tiêu đề rõ trên từng thẻ."
+   }
+  },
+  {
+   "id": "layout-kit-booking",
+   "kitId": "booking",
+   "name": "Service booking layout",
+   "nameVi": "Bố cục đặt lịch",
+   "aliases": [
+    "bố cục đặt lịch",
+    "booking layout",
+    "chọn khung giờ",
+    "đặt hẹn dịch vụ"
+   ],
+   "primary": "Chọn dịch vụ, khung giờ trống và xác nhận lịch hẹn trong một luồng liền mạch.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Thanh chọn loại dịch vụ",
+     "Lưới thẻ dịch vụ kèm giá"
+    ],
+    "secondaryMenu": "Đưa chính sách hủy lịch, lịch đã đặt cũ và thông tin địa điểm vào menu phụ."
+   },
+   "collapse": {
+    "when": "Gập mô tả dài của từng dịch vụ còn 2 dòng và chỉ bung chi tiết khi chọn dịch vụ.",
+    "keepVisible": "Giữ dịch vụ đang chọn, khung giờ đã chốt, tổng chi phí và nút Xác nhận."
+   }
+  },
+  {
+   "id": "layout-kit-crm",
+   "kitId": "crm",
+   "name": "Admin and CRM layout",
+   "nameVi": "Bố cục quản trị và CRM",
+   "aliases": [
+    "bố cục crm",
+    "admin table layout",
+    "bảng quản trị dữ liệu",
+    "quản lý khách hàng"
+   ],
+   "primary": "Lọc, rà soát và cập nhật nhanh hàng trăm bản ghi trong bảng dữ liệu dày.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Thanh tìm kiếm và bộ lọc nhanh",
+     "Bảng dữ liệu chính"
+    ],
+    "secondaryMenu": "Đưa thao tác hàng loạt, nhập/xuất CSV và ẩn hiện cột vào menu trên đầu bảng."
+   },
+   "collapse": {
+    "when": "Gập thông tin chi tiết khách hàng vào ngăn kéo bên phải khi bấm vào một dòng.",
+    "keepVisible": "Giữ tiêu đề cột cố định khi cuộn, bộ lọc đang áp dụng và nút thêm bản ghi."
+   }
+  },
+  {
+   "id": "layout-kit-media",
+   "kitId": "media",
+   "name": "Media player layout",
+   "nameVi": "Bố cục nghe nhạc và xem video",
+   "aliases": [
+    "bố cục nghe nhạc",
+    "media player layout",
+    "trình phát âm thanh",
+    "playlist layout"
+   ],
+   "primary": "Chọn nội dung muốn nghe hoặc xem và điều khiển phát lại mà không rời trang.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Thanh tìm kiếm và tab thể loại",
+     "Danh sách phát chính"
+    ],
+    "secondaryMenu": "Đưa hẹn giờ tắt, chất lượng phát và thêm vào danh sách vào menu của từng bài."
+   },
+   "collapse": {
+    "when": "Khi chuyển trang, thu gọn trình phát thành thanh mini cố định ở mép dưới màn hình.",
+    "keepVisible": "Giữ tên bài đang phát, nút Phát / Tạm dừng và thanh tua luôn truy cập được."
+   }
+  },
+  {
+   "id": "layout-kit-health",
+   "kitId": "health",
+   "name": "Health and fitness layout",
+   "nameVi": "Bố cục sức khoẻ và thể thao",
+   "aliases": [
+    "bố cục sức khoẻ",
+    "fitness layout",
+    "theo dõi luyện tập",
+    "health tracker layout"
+   ],
+   "primary": "Xem nhanh vòng mục tiêu hôm nay và ghi lại buổi tập mới trong vài chạm.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Vòng tiến độ mục tiêu",
+     "Nhật ký buổi tập hôm nay"
+    ],
+    "secondaryMenu": "Đưa kết nối thiết bị đo, mục tiêu tuần và xuất dữ liệu vào menu cài đặt."
+   },
+   "collapse": {
+    "when": "Gập biểu đồ chi tiết nhịp tim và calo từng giờ vào màn chi tiết khi chạm thẻ.",
+    "keepVisible": "Giữ dải chọn ngày, vòng tiến độ chính và nút Bắt đầu buổi tập."
+   }
+  },
+  {
+   "id": "layout-kit-delivery",
+   "kitId": "delivery",
+   "name": "Map and delivery layout",
+   "nameVi": "Bố cục bản đồ và giao hàng",
+   "aliases": [
+    "bố cục giao hàng",
+    "delivery map layout",
+    "theo dõi đơn hàng",
+    "bản đồ di động"
+   ],
+   "primary": "Xem vị trí hiện tại trên bản đồ cùng trạng thái điểm đến hoặc đơn hàng ngay bên dưới.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Ô tìm địa chỉ trên bản đồ",
+     "Tấm trượt danh sách / trạng thái đơn"
+    ],
+    "secondaryMenu": "Đưa lịch sử chuyến, đổi phương thức thanh toán và hỗ trợ vào menu góc trên."
+   },
+   "collapse": {
+    "when": "Khi kéo xem bản đồ, thu tấm thông tin xuống dạng tóm tắt 1 dòng ở đáy màn hình.",
+    "keepVisible": "Giữ ô tìm địa chỉ, thời gian dự kiến đến nơi và nút hành động chính."
+   }
+  },
+  {
+   "id": "layout-kit-game",
+   "kitId": "game",
+   "name": "Game onboarding layout",
+   "nameVi": "Bố cục game và onboarding",
+   "aliases": [
+    "bố cục game",
+    "onboarding layout",
+    "màn hình giới thiệu app",
+    "paywall layout"
+   ],
+   "primary": "Dẫn người mới qua tối đa 3 bước ngắn rồi vào thẳng trải nghiệm chính.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Chỉ báo tiến độ bước",
+     "Thẻ nội dung minh họa"
+    ],
+    "secondaryMenu": "Đưa khôi phục giao dịch, điều khoản và đổi ngôn ngữ vào menu hoặc chân trang gọn."
+   },
+   "collapse": {
+    "when": "Bỏ các đoạn giải thích dài; chỉ giữ một ý chính và một hình ảnh cho mỗi bước.",
+    "keepVisible": "Giữ nút Tiếp tục nổi bật, nút Bỏ qua rõ ràng và dấu chỉ bước hiện tại."
+   }
+  },
+  {
+   "id": "layout-kit-voice",
+   "kitId": "voice",
+   "name": "Voice assistant layout",
+   "nameVi": "Bố cục trợ lý giọng nói",
+   "aliases": [
+    "bố cục trợ lý giọng nói",
+    "voice assistant layout",
+    "giao diện micro",
+    "điều khiển bằng giọng nói"
+   ],
+   "primary": "Bấm nói hoặc nghe phản hồi ngay với trạng thái nghe / suy nghĩ / trả lời thật rõ.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Vòng trạng thái giọng nói",
+     "Dòng chép lời gần nhất"
+    ],
+    "secondaryMenu": "Gom chọn giọng đọc, thiết bị micro và lịch sử hội thoại vào menu góc trên."
+   },
+   "collapse": {
+    "when": "Gập lịch sử các lượt trước thành danh sách cuộn mờ phía trên khi đang lắng nghe.",
+    "keepVisible": "Giữ nút Micro chính, trạng thái đang nghe hay tắt tiếng và nút chuyển sang gõ phím."
+   }
+  },
+  {
+   "id": "layout-kit-messenger",
+   "kitId": "messenger",
+   "name": "Messenger layout",
+   "nameVi": "Bố cục nhắn tin di động",
+   "aliases": [
+    "bố cục nhắn tin",
+    "messenger layout",
+    "danh sách hội thoại",
+    "dm mobile layout"
+   ],
+   "primary": "Quét nhanh tin chưa đọc và mở ngay cuộc trò chuyện cần trả lời.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Thanh chuyển mục Tất cả / Chưa đọc",
+     "Danh sách đoạn chat"
+    ],
+    "secondaryMenu": "Đưa tắt thông báo, ghim và lưu trữ hội thoại vào menu vuốt hoặc nhấn giữ."
+   },
+   "collapse": {
+    "when": "Khi vào khung chat, ẩn thanh tab dưới đáy để nhường chỗ cho bàn phím và tin nhắn.",
+    "keepVisible": "Giữ chấm báo tin chưa đọc, nút soạn tin mới và ô tìm kiếm hội thoại."
+   }
+  },
+  {
+   "id": "layout-kit-calendar",
+   "kitId": "calendar",
+   "name": "Calendar and events layout",
+   "nameVi": "Bố cục lịch và sự kiện",
+   "aliases": [
+    "bố cục lịch",
+    "calendar layout",
+    "lịch tuần sự kiện",
+    "quản lý lịch hẹn"
+   ],
+   "primary": "Nhìn tổng quan khung giờ bận rảnh trong tuần và tạo sự kiện mới ngay trên lưới lịch.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Thanh chuyển tuần và chế độ xem",
+     "Lưới lịch tuần"
+    ],
+    "secondaryMenu": "Gom chọn nhiều bộ lịch, đồng bộ tài khoản và múi giờ phụ vào menu lịch."
+   },
+   "collapse": {
+    "when": "Trên màn hình hẹp, tự chuyển lưới tuần thành danh sách lịch trình theo từng ngày.",
+    "keepVisible": "Giữ nút Hôm nay, nút tạo sự kiện mới và vạch chỉ giờ hiện tại trên lưới."
+   }
+  },
+  {
+   "id": "layout-kit-mail",
+   "kitId": "mail",
+   "name": "Inbox and mail layout",
+   "nameVi": "Bố cục hộp thư",
+   "aliases": [
+    "bố cục hộp thư",
+    "mail layout",
+    "inbox layout",
+    "email client layout"
+   ],
+   "primary": "Rà nhanh thư chưa đọc, đọc nội dung và trả lời hoặc lưu trữ trong một luồng gọn.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Ô tìm thư và lọc chưa đọc",
+     "Danh sách thư đến"
+    ],
+    "secondaryMenu": "Đưa chuyển thư mục, gắn nhãn và báo thư rác vào menu thao tác của từng thư."
+   },
+   "collapse": {
+    "when": "Khi mở đọc một thư trên màn nhỏ, ẩn danh sách thư và hiện nút quay lại ở góc trái.",
+    "keepVisible": "Giữ nút Soạn thư, bộ lọc Chưa đọc và trạng thái gửi/lỗi đồng bộ."
+   }
+  },
+  {
+   "id": "layout-kit-files",
+   "kitId": "files",
+   "name": "File manager layout",
+   "nameVi": "Bố cục quản lý tệp",
+   "aliases": [
+    "bố cục quản lý file",
+    "file manager layout",
+    "trình duyệt thư mục",
+    "kho tài liệu"
+   ],
+   "primary": "Điều hướng theo đường dẫn thư mục và mở, tải lên hoặc chia sẻ tệp nhanh chóng.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Đường dẫn thư mục (breadcrumb)",
+     "Danh sách hoặc lưới tệp"
+    ],
+    "secondaryMenu": "Gom đổi tên, di chuyển, xem quyền chia sẻ và xóa vào menu của từng tệp."
+   },
+   "collapse": {
+    "when": "Khi không chọn tệp nào, ẩn thanh thao tác hàng loạt để giao diện thoáng.",
+    "keepVisible": "Giữ đường dẫn thư mục hiện tại, nút Tải lên và ô tìm kiếm tệp."
+   }
+  },
+  {
+   "id": "layout-kit-travel",
+   "kitId": "travel",
+   "name": "Travel and tickets layout",
+   "nameVi": "Bố cục du lịch và vé",
+   "aliases": [
+    "bố cục du lịch",
+    "travel booking layout",
+    "tìm chuyến bay",
+    "màn hình đặt vé"
+   ],
+   "primary": "So sánh nhanh giờ khởi hành, thời gian bay và giá vé giữa các chuyến.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Tóm tắt chặng bay và ngày đi",
+     "Danh sách kết quả chuyến"
+    ],
+    "secondaryMenu": "Đưa lọc hãng bay, số điểm dừng và hành lý vào menu Lọc ở đầu danh sách."
+   },
+   "collapse": {
+    "when": "Gập chi tiết nối chuyến và điều kiện vé bên trong từng thẻ, chỉ mở khi chọn chuyến.",
+    "keepVisible": "Giữ điểm đi/đến, ngày bay, tổng giá cuối cùng và nút Chọn chuyến."
+   }
+  },
+  {
+   "id": "layout-kit-base-web",
+   "kitId": "base-web",
+   "name": "Core web foundation layout",
+   "nameVi": "Bố cục nền tảng web",
+   "aliases": [
+    "bố cục nền tảng web",
+    "web foundation layout",
+    "màn hình cài đặt tài khoản",
+    "auth and settings web"
+   ],
+   "primary": "Xử lý các màn thiết yếu như đăng nhập, cài đặt, thông báo và trạng thái lỗi nhất quán.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Thanh điều hướng mục cài đặt",
+     "Khung biểu mẫu chính"
+    ],
+    "secondaryMenu": "Gom các thiết lập ít dùng hoặc thao tác nguy hiểm vào nhóm gập ở cuối trang."
+   },
+   "collapse": {
+    "when": "Gập mô tả chi tiết từng tùy chọn xuống dòng phụ ngắn, chỉ hiện xác nhận khi thao tác xóa.",
+    "keepVisible": "Giữ tiêu đề màn, thông báo lỗi ngay cạnh ô sai và nút Lưu kèm trạng thái đã lưu."
+   }
+  },
+  {
+   "id": "layout-kit-base-phone",
+   "kitId": "base-phone",
+   "name": "Core mobile foundation layout",
+   "nameVi": "Bố cục nền tảng app di động",
+   "aliases": [
+    "bố cục nền tảng app",
+    "mobile foundation layout",
+    "cài đặt trên điện thoại",
+    "auth and settings mobile"
+   ],
+   "primary": "Giữ các màn đăng nhập, hồ sơ, cài đặt và trạng thái trống dễ bấm bằng một tay.",
+   "densityBudget": {
+    "scope": "Màn đầu trước khi cuộn, không tính điều hướng cố định",
+    "maxSecondaryBlocks": 2,
+    "secondaryBlocks": [
+     "Nhóm cài đặt theo danh mục",
+     "Thanh điều hướng đáy"
+    ],
+    "secondaryMenu": "Đưa tùy chọn nâng cao và thông tin phiên bản vào trang con thay vì dồn hết lên màn đầu."
+   },
+   "collapse": {
+    "when": "Khi bàn phím xuất hiện trên màn nhập liệu, cho nội dung cuộn và giữ nút xác nhận luôn thấy.",
+    "keepVisible": "Giữ nút quay lại rõ ràng, vùng bấm đủ rộng trên điện thoại và nút Thử lại khi mất mạng."
    }
   }
  ],
@@ -1362,7 +2076,6 @@
     "trượt dưới",
     "kéo xuống",
     "tấm dưới",
-    "mobile",
     "bottom sheet",
     "drawer",
     "vaul",

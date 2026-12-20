@@ -9,7 +9,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { recommend } from "./recommend.mjs";
-import { KINDS, isBroadLayoutQuery, kitWithBase, searchAll } from "./search.mjs";
+import { KINDS, isBroadLayoutQuery, kitWithBase, lessUsedPeer, parseUsageCounts, searchAll } from "./search.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CATALOG = JSON.parse(readFileSync(path.join(HERE, "catalog.json"), "utf8"));
@@ -19,10 +19,27 @@ const AGENT = process.env.STUDIO_AGENT_NAME || "agent";
 const HINT = "Đọc codePath để chép cách làm; dán promptSnippet vào spec.";
 const GU_HINT = "Chép 5 dòng 'Hợp đồng gu' trong brief vào spec trước khi dựng. Ghép thêm specimen (taste.mix) thì gu giữ màu, chữ, bố cục và luật cứng; specimen chỉ góp đúng phần ghi ở gives, không mang màu riêng vào. Phá luật cứng thì nói lý do trong báo cáo.";
 
+let usageCache = { at: 0, counts: new Map() };
+function getUsageCounts() {
+  const now = Date.now();
+  if (now - usageCache.at < 60_000) return usageCache.counts;
+  try {
+    const text = readFileSync(path.join(STUDIO_DIR, "log.jsonl"), "utf8");
+    usageCache = { at: now, counts: parseUsageCounts(text, now) };
+  } catch {
+    usageCache = { at: now, counts: new Map() };
+  }
+  return usageCache.counts;
+}
+
 function log(entry) {
   try {
     mkdirSync(STUDIO_DIR, { recursive: true });
     appendFileSync(path.join(STUDIO_DIR, "log.jsonl"), `${JSON.stringify({ at: new Date().toISOString(), op: "catalog", ...entry, by: AGENT })}\n`);
+    if (entry.ok && (entry.tool === "ui_get" || entry.tool === "ui_kit")) {
+      const { counts } = usageCache;
+      counts.set(entry.id, (counts.get(entry.id) ?? 0) + 1);
+    }
   } catch {
     // Logging must never break a lookup.
   }
@@ -45,7 +62,9 @@ function logged(tool, key, run) {
     }
     // `_count` (ui_search hits) goes to the log only, so misses can be measured; never sent to the agent.
     const { _count, ...sent } = result;
-    log({ tool, [key]: args[key], ok: !result.isError, ...(_count === undefined ? {} : { count: _count }), ms: Date.now() - start });
+    log({ tool, [key]: args[key], ok: !result.isError,
+      ...(_count === undefined ? {} : { count: _count, kind: args.kind, explore: args.explore }),
+      ms: Date.now() - start });
     return sent;
   };
 }
@@ -55,8 +74,7 @@ function logged(tool, key, run) {
 function line(kind, item, hint = "") {
   const third = kind === "kit" ? `${item.category}, ${item.screens.length} màn`
     : kind === "resource" ? item.use
-    : kind === "layout" ? item.nameVi + hint
-    : kind === "gu" ? item.tagline : item.nameVi;
+    : kind === "gu" ? item.tagline : item.nameVi + hint;
   return `${item.id} | ${item.name} | ${third} | ${kind}`;
 }
 
@@ -64,7 +82,7 @@ const server = new McpServer(
   { name: "prompting-catalog", version: "1.1.0" },
   {
     instructions:
-      "Tra một mẫu layout trước để giữ ngân sách mật độ, rồi mới tra khối lẻ. Chưa có gu thì ui_search kind 'gu' theo loại app, ui_get(id) rồi chốt hợp đồng gu. Dùng ui_search theo tên màn (kind layout) hoặc cảm giác và ui_get(id) để xem phần nên gập và thao tác phải giữ ngoài. Với specimen, đọc codePath và dùng promptSnippet. Dùng ui_kit(id) lấy màn, khối và brief 4 lớp cho cả app. Sau khi làm UI, chuyển sang prompting-studio (studio_capture, studio_check).",
+      "Tra một mẫu layout trước để giữ ngân sách mật độ, rồi mới tra khối lẻ. Chưa có gu thì ui_search kind 'gu' theo loại app, ui_get(id) rồi chốt hợp đồng gu. Khi cần hướng tiếp cận mới hoặc làm Bản 2 khác lối mòn, gọi ui_search với explore: true để ưu tiên các mẫu ít dùng/chưa mở trong kho. Dùng ui_search theo tên màn (kind layout) hoặc cảm giác và ui_get(id) để xem phần nên gập và thao tác phải giữ ngoài. Với specimen, đọc codePath và dùng promptSnippet. Dùng ui_kit(id) lấy màn, khối và brief 4 lớp cho cả app. Sau khi làm UI, chuyển sang prompting-studio (studio_capture, studio_check).",
   },
 );
 
@@ -72,18 +90,22 @@ server.registerTool(
   "ui_search",
   {
     description:
-      "Tra layout trước để giữ ngân sách mật độ, rồi tìm khối lẻ (specimen, App Kit, nguồn UI) bằng cảm giác tiếng Việt hoặc thuật ngữ tiếng Anh. Không cần bật Prompting. Gọi trước khi tự đặt tên hay tự làm hiệu ứng/màn hình. Mỗi kết quả một dòng: id | name | nameVi | kind.",
+      "Tra layout trước để giữ ngân sách mật độ, rồi tìm khối lẻ (specimen, App Kit, nguồn UI) bằng cảm giác tiếng Việt hoặc thuật ngữ tiếng Anh. Đặt explore=true để ưu tiên các mẫu ít dùng, tránh lặp lối mòn. Không cần bật Prompting. Gọi trước khi tự đặt tên hay tự làm hiệu ứng/màn hình. Mỗi kết quả một dòng: id | name | nameVi | kind.",
     inputSchema: {
       query: z.string().min(1).describe("Ví dụ: 'nảy', 'trượt dưới', 'kính mờ', 'dashboard'"),
       kind: z.enum(KINDS).optional().describe("Chỉ tìm một loại; bỏ trống = tất cả"),
       limit: z.number().int().min(1).max(50).optional().describe("Số dòng tối đa, mặc định 8"),
+      explore: z.boolean().optional().describe("Bỏ trống để gợi ý một mẫu cùng thao tác ở vị trí 2. true ưu tiên mẫu ít mở, giữ tìm đích danh. false giữ hạng gốc."),
     },
   },
-  logged("ui_search", "query", ({ query, kind, limit = 8 }) => {
+  logged("ui_search", "query", ({ query, kind, limit = 8, explore }) => {
+    const usageCounts = explore === false ? undefined : getUsageCounts();
     const hint = isBroadLayoutQuery(query) ? " - Hãy thêm tên màn, ví dụ 'chat gọn' hoặc 'dashboard tối giản'" : "";
-    const lines = searchAll(query, CATALOG, { kind, limit }).map((r, i) => line(r.kind, r.item, i === 0 ? hint : ""));
+    const results = searchAll(query, CATALOG, { kind, limit, explore, usageCounts });
+    const lines = results.map(({ kind, item, action }, i) =>
+      line(kind, item, action ? ` - ${action} (ít mở)` : i === 0 && kind === "layout" ? hint : ""));
     const res = ok(lines.length ? lines.join("\n") : `Không thấy mục nào khớp "${query}". Thử lại một lần bằng từ hẹp hơn (tiếng Việt hoặc tiếng Anh) hoặc bỏ kind; vẫn không có thì nói rõ là không có mẫu, đừng trình bày như mẫu có thật.`);
-    return { ...res, _count: lines.length };
+    return { ...res, _count: results.length };
   }),
 );
 
@@ -99,7 +121,11 @@ server.registerTool(
     const layout = CATALOG.layouts.find((l) => l.id === id);
     if (layout) return ok(json({ kind: "layout", ...layout }));
     const specimen = CATALOG.specimens.find((s) => s.id === id);
-    if (specimen) return ok(`${json({ kind: "specimen", ...specimen })}\n\n${HINT}`);
+    if (specimen) {
+      const peer = lessUsedPeer(specimen, CATALOG, getUsageCounts());
+      const peerNote = peer ? `\n${peer.action}? Thử ${peer.item.id} - ${peer.item.nameVi}.` : "";
+      return ok(`${json({ kind: "specimen", ...specimen })}\n\n${HINT}${peerNote}`);
+    }
     const kit = CATALOG.kits.find((k) => k.id === id);
     if (kit) {
       const summary = { kind: "kit", id: kit.id, name: kit.name, category: kit.category, platform: kit.platform, useWhen: kit.useWhen, collapse: kit.collapse, screens: kit.screens.map((s) => s.name) };

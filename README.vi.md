@@ -12,16 +12,22 @@ Prompting cung cấp hai máy chủ MCP chạy trên máy của bạn. Agent có
 
 ## Kết nối Catalog
 
-Cài Node.js 24 rồi chạy `npm ci` trong thư mục gốc của repo. Trong phần cấu hình MCP của agent, thêm máy chủ kiểu stdio và đặt thư mục làm việc là thư mục gốc của repo.
+Cài Node.js 24. Nếu bạn chỉ cần dùng Catalog (không cần Next.js hay Playwright), chỉ cần cài 2 gói nhẹ trong thư mục `mcp/`:
+
+```sh
+cd mcp && npm install
+```
+
+Hoặc chạy `npm ci` ở thư mục gốc nếu bạn định dùng thêm Studio. Thêm máy chủ kiểu stdio vào cấu hình MCP của agent (không bắt buộc đặt thư mục làm việc khi dùng đường dẫn đầy đủ):
 
 - Tên - `prompting-catalog`
-- Lệnh - `node mcp/catalog.mjs`
+- Lệnh - `node mcp/catalog.mjs` (hoặc dùng đường dẫn đầy đủ mà không cần đặt thư mục làm việc)
 
 Thử giao cho agent một việc.
 
 > Tìm mẫu giữ thanh tiêu đề ở mép trên khi cuộn danh sách. Đọc mã mẫu rồi giải thích nên đặt vùng cuộn ở đâu. Chưa sửa code.
 
-Agent có thể gọi `ui_search` với `{"query":"sticky header"}` rồi gọi `ui_get` với `{"id":"sticky-header"}`. Kết quả có thông số CSS, câu mô tả ngắn và `codePath` trỏ tới mã React mẫu. Nếu cần cả bộ màn hình, lấy mã bộ mẫu từ kết quả tìm kiếm rồi gọi `ui_kit`.
+Agent có thể gọi `ui_search` với `{"query":"sticky header"}` (hoặc thêm `"explore": true` để ưu tiên các mẫu ít dùng, tránh lặp lại lối mòn) rồi gọi `ui_get` với `{"id":"sticky-header"}`. Kết quả có thông số CSS, câu mô tả ngắn và `codePath` trỏ tới mã React mẫu. Nếu cần cả bộ màn hình, lấy mã bộ mẫu từ kết quả tìm kiếm rồi gọi `ui_kit`.
 
 ![Catalog trả về position: sticky và top: 0. Khi cuộn danh sách nhạc mẫu, bài Solar Echo dịch lên một hàng còn tiêu đề Track list vẫn ở nguyên vị trí.](docs/images/02-catalog.png)
 
@@ -34,10 +40,10 @@ npx playwright-core install --only-shell chromium
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Thêm máy chủ stdio thứ hai với cùng thư mục làm việc.
+Thêm máy chủ stdio thứ hai (không bắt buộc đặt thư mục làm việc khi dùng đường dẫn đầy đủ).
 
 - Tên - `prompting-studio`
-- Lệnh - `node mcp/studio.mjs`
+- Lệnh - `node mcp/studio.mjs` (hoặc dùng đường dẫn đầy đủ mà không cần đặt thư mục làm việc)
 - Đặt `PROMPTING_URL` là `http://127.0.0.1:3000` trong cấu hình MCP. Khi gọi `studio_capture`, truyền địa chỉ trang của dự án cần kiểm tra.[^api]
 
 Yêu cầu agent chụp trang của bạn ở cả ba kích thước. Trong ví dụ dưới đây, khi màn hình hẹp lại, trình phát nhạc chuyển từ bên trái lên trên danh sách bài hát.

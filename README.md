@@ -12,16 +12,22 @@ Prompting gives coding agents two local MCP servers for UI work. An agent can fi
 
 ## Connect Catalog
 
-Install Node.js 24 and run `npm ci` from the repository root. Add a stdio server to your MCP client with the repository root as its working directory.
+Install Node.js 24. If you only want Catalog (no Next.js or Playwright), install its two lightweight dependencies inside `mcp/`:
+
+```sh
+cd mcp && npm install
+```
+
+Or run `npm ci` at the repository root if you also plan to use Studio. Add a stdio server to your MCP client (working directory is optional when passing the full path):
 
 - Name - `prompting-catalog`
-- Command - `node mcp/catalog.mjs`
+- Command - `node mcp/catalog.mjs` (or pass the full path without setting a working directory)
 
 Ask your agent to try this example.
 
 > Find a header that stays visible as the list scrolls. Read the sample code and tell me where the scroll container belongs before changing anything.
 
-The agent can call `ui_search` with `{"query":"sticky header"}` and then `ui_get` with `{"id":"sticky-header"}`. The result includes a CSS specification, a short instruction and a `codePath` pointing to the React example. For a whole screen, use `ui_kit` with a kit ID from the search results.
+The agent can call `ui_search` with `{"query":"sticky header"}` (or pass `"explore": true` to prioritize underused patterns and avoid repeating the same components) and then `ui_get` with `{"id":"sticky-header"}`. The result includes a CSS specification, a short instruction and a `codePath` pointing to the React example. For a whole screen, use `ui_kit` with a kit ID from the search results.
 
 ![Catalog returns position: sticky and top: 0. In the sample playlist, the Track list header stays in place as Solar Echo moves up a row.](docs/images/02-catalog.png)
 
@@ -34,10 +40,10 @@ npx playwright-core install --only-shell chromium
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Add a second stdio server with the same working directory.
+Add a second stdio server (working directory is optional when passing the full path).
 
 - Name - `prompting-studio`
-- Command - `node mcp/studio.mjs`
+- Command - `node mcp/studio.mjs` (or pass the full path without setting a working directory)
 - Set `PROMPTING_URL` to `http://127.0.0.1:3000` in the MCP client. Pass the URL of the project you want to inspect to `studio_capture`.[^api]
 
 Ask the agent to capture your page at all three sizes. In this sample playlist, the player moves above the tracks on narrower screens.

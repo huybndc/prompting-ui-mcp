@@ -1,0 +1,12 @@
+{
+  "name": "prompting-catalog-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lightweight offline dependencies for the prompting-catalog stdio MCP server.",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

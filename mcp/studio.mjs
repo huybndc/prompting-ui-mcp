@@ -2,7 +2,8 @@
 // Prompting UI Studio MCP: lets any agent capture, upload and look at saved screens in the /studio library.
 // Thin stdio wrapper over the Prompting HTTP API, so the dev server (default http://localhost:3000) must be running.
 import { appendFile, mkdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
 import { compactCoverage, compactQueue, compactScreens } from "./compact.mjs";
 import { phoneFindings } from "./phone-check.mjs";
@@ -12,10 +13,11 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 
+const HERE = dirname(fileURLToPath(import.meta.url));
 const BASE = (process.env.PROMPTING_URL || "http://localhost:3000").replace(/\/$/, "");
 const AGENT = process.env.STUDIO_AGENT_NAME || "agent";
 const DEVICES = ["iphone", "ipad", "desktop"];
-const STUDIO_DIR = process.env.STUDIO_DIR || join(process.cwd(), ".studio");
+const STUDIO_DIR = process.env.STUDIO_DIR || join(HERE, "..", ".studio");
 
 /** studio_check chạy ngay trong MCP (không qua server), nên tự ghi log như catalog. Lỗi ghi log không làm hỏng lượt gọi. */
 async function logCheck(entry) {
@@ -32,7 +34,7 @@ async function api(path, init) {
   try {
     res = await fetch(`${BASE}${path}`, init);
   } catch {
-    throw new Error(`Không kết nối được Prompting tại ${BASE}. Bật dev server trước (tmux prompting-server).`);
+    throw new Error(`Không kết nối được Prompting tại ${BASE}. Bật dev server trước (npm run dev).`);
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);

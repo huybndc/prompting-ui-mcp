@@ -49,8 +49,11 @@ export function scoreSpecimens(query, list) {
     ["keo tu day", "bottom sheet"], ["truot tu duoi", "bottom sheet"],
     ["giu nguyen tren cung", "sticky header"], ["ghim dau trang", "sticky header"],
     ["cho du lieu", "skeleton"], ["khung cho", "skeleton"], ["luu tu dong", "autosave"],
+    ["dialog", "modal"], ["alert", "toast"], ["badge", "pill"],
+    ["sparkline", "chart"], ["summary chart", "chart"], ["textarea", "input"],
+    ["keyboard shortcut", "command palette"],
   ];
-  const aliases = phrases.filter(([phrase]) => containsWord(q, phrase)).map(([, alias]) => alias);
+  const aliases = phrases.filter(([phrase]) => containsWord(q, phrase));
   const tokens = q.split(/[^a-z0-9]+/).filter((t) => t && !SPECIMEN_STOP.has(t));
   return list
     .map((s) => {
@@ -60,11 +63,12 @@ export function scoreSpecimens(query, list) {
       if (kw.some((k) => k === q)) score += 10;
       if (kw.some((k) => k.includes(q))) score += 5;
       if (normalize(s.name).includes(q)) score += 6;
-      if (aliases.some((alias) => hay.includes(alias))) score += 12;
+      if (aliases.some(([, alias]) => hay.includes(alias))) score += 12;
       const words = [...new Set(hay.split(/[^a-z0-9]+/))];
       const hits = tokens.filter((t) => words.some((w) => nearWord(t, w))).length;
       if (hits && hits >= Math.ceil(tokens.length * 0.5)) score += 4 * hits / tokens.length;
-      return { item: s, score };
+      const exactAlias = aliases.some(([phrase, alias]) => q === phrase && hay.includes(alias));
+      return { item: s, score, exactAlias };
     })
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score);
@@ -82,7 +86,7 @@ const SCREEN_PHRASES = [
   ["sign in", "login"], ["log in", "login"], ["sign up", "login"], ["dang nhap", "login"], ["dang ky", "login"],
   ["gio hang", "cart"], ["thanh toan", "checkout"], ["bang dieu khien", "dashboard"], ["cai dat", "settings"],
   ["ho so", "profile"], ["ban do", "map"], ["data table", "table"], ["lich hen", "appointment"],
-  ["nghe nhac", "music"], ["ghi chu", "note"], ["tin nhan", "chat"],
+  ["nghe nhac", "music"], ["ghi chu", "note"], ["tin nhan", "chat"], ["danh sach", "list"],
 ];
 
 /** English (and short Vietnamese) screen words → words that appear in kit screen names or block types. */
@@ -108,6 +112,9 @@ const SCREEN_WORDS = {
   note: ["note", "ghi chu"], notes: ["note", "ghi chu"], editor: ["note editor", "soan thao"],
   feed: ["post", "bang tin"], approval: ["approval"], workout: ["workout log"], habit: ["habits"],
   navbar: ["nav mega", "nav mobile"], navigation: ["nav mega", "nav mobile"], footer: ["foot"],
+  list: ["list", "table", "danh sach"], dialog: ["modal", "sheet"], alert: ["toast", "banner", "thong bao"],
+  badge: ["pill", "status"], sparkline: ["chart", "kpis"], reader: ["note", "article"],
+  shop: ["cart", "cua hang", "price"],
 };
 
 const SCREEN_STOP = new Set(["page", "screen", "view", "ui", "app", "with", "the", "a", "an", "of", "for", "to", "and",
@@ -197,29 +204,193 @@ function scoreLayouts(query, layouts) {
     const names = [item.id, item.name, item.nameVi, ...item.aliases].map(layoutWords);
     // Prefer a named screen. A mention in a longer kit query stays below a full kit alias.
     if (names.some(name => containsWord(q, name))) {
-      return [{ item, score: names.includes(q) || density ? 2 * ALIAS_BONUS : ALIAS_BONUS }];
+      const exact = names.includes(q);
+      return [{ item, score: exact ? 2 * ALIAS_BONUS + 1 : density ? 2 * ALIAS_BONUS : ALIAS_BONUS }];
     }
     return broad ? [{ item, score: 2 * ALIAS_BONUS }] : [];
   });
 }
 
-function scoreKind(kind, query, catalog) {
-  // Archive specimens stay reachable through ui_get(id) but never crowd search results.
-  if (kind === "specimen") return scoreSpecimens(query, catalog.specimens.filter((s) => s.tier !== "archive"));
-  if (kind === "layout") return scoreLayouts(query, catalog.layouts ?? []);
-  if (kind === "kit") return scoreKits(query, catalog.kits);
-  if (kind === "gu") return scoreText(query, (catalog.templates ?? []).filter((t) => t.taste), guText);
-  return scoreText(query, catalog.uiResources, resourceText);
+function searchable(kind, catalog) {
+  if (kind === "specimen") return (catalog.specimens ?? []).filter(s => s.tier !== "archive");
+  if (kind === "layout") return catalog.layouts ?? [];
+  if (kind === "kit") return catalog.kits ?? [];
+  if (kind === "gu") return (catalog.templates ?? []).filter(t => t.taste);
+  return catalog.uiResources ?? [];
 }
 
-/** One ranked list across kinds: [{ kind, item, score }]. Ties keep KINDS order. */
-export function searchAll(query, catalog, { kind, limit = 8 } = {}) {
+function scoreKind(kind, query, catalog) {
+  const items = searchable(kind, catalog);
+  if (kind === "specimen") return scoreSpecimens(query, items);
+  if (kind === "layout") return scoreLayouts(query, items);
+  if (kind === "kit") return scoreKits(query, items);
+  return scoreText(query, items, kind === "gu" ? guText : resourceText);
+}
+
+/** Count ui_get/ui_kit opens per id within a rolling window (default 30 days). */
+export function parseUsageCounts(logText, nowMs = Date.now(), windowDays = 30) {
+  const counts = new Map();
+  if (!logText) return counts;
+  const cutoff = nowMs - windowDays * 86400_000;
+  for (const raw of logText.split("\n")) {
+    if (!raw) continue;
+    try {
+      const e = JSON.parse(raw);
+      if ((e.tool !== "ui_get" && e.tool !== "ui_kit") || e.ok === false || typeof e.id !== "string") continue;
+      const at = Date.parse(e.at);
+      if (!Number.isFinite(at) || at < cutoff || at > nowMs) continue;
+      counts.set(e.id, (counts.get(e.id) || 0) + 1);
+    } catch {
+      // Ignore malformed lines.
+    }
+  }
+  return counts;
+}
+
+// Group by the interaction a user needs, never by the broad gallery category.
+// "disclosure" is a keyword of accordion, not a separate catalog ID.
+export const PEER_GROUPS = [
+  { action: "Thu gọn nội dung", ids: ["accordion", "collapsible-sidebar"] },
+  { action: "Chuyển chế độ xem", ids: ["segmented-control", "sliding-tabs", "glow-rail-tabs"] },
+  { action: "Mở bảng thao tác", ids: ["bottom-sheet", "action-sheet", "slide-over-drawer", "popover"] },
+  { action: "Mở menu lệnh", ids: ["dropdown-menu", "context-menu", "split-button"] },
+  { action: "Hiện tiến độ", ids: ["progress-bar", "progress-ring"] },
+  { action: "Báo kết quả", ids: ["toast-notification", "undo-toast"] },
+  { action: "Xác nhận thao tác", ids: ["confirm-popover", "hold-to-delete"] },
+  { action: "Vuốt qua từng thẻ", ids: ["scroll-snap", "edge-fade-carousel"] },
+];
+const FAMILIAR_OPENS = 3;
+
+// ui_get can suggest a less frequent peer. Auto search reserves #2 only for a fresh one.
+export function lessUsedPeer(specimen, catalog, counts) {
+  const opens = counts?.get(specimen.id) ?? 0;
+  if (opens < FAMILIAR_OPENS || specimen.tier === "archive") return null;
+  const group = PEER_GROUPS.find(g => g.ids.includes(specimen.id));
+  if (!group) return null;
+  let best = null;
+  for (const id of group.ids) {
+    const n = counts.get(id) ?? 0;
+    if (n >= (best?.opens ?? opens)) continue;
+    const item = catalog.specimens.find(s => s.id === id && s.tier !== "archive");
+    if (item) best = { item, opens: n, action: group.action };
+  }
+  return best;
+}
+
+const aliasesOf = item => item.keywords ?? item.aliases ?? item.taste?.aliases ?? [];
+const namesOf = item => [item.id, item.name, item.nameVi, ...aliasesOf(item)].filter(Boolean);
+
+// Relax only a complete miss. Keep accents for evidence ("nổi" and "nối" differ)
+// but use the normal search stop lists. Count distinct items, not occurrences.
+const phraseWords = text => text.normalize("NFC").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+function contentWords(words) {
+  return new Set(words.filter(word => {
+    const key = normalize(word);
+    return !SPECIMEN_STOP.has(key) && !SCREEN_STOP.has(key);
+  }));
+}
+
+function longQueryMatches(query, catalog, kind) {
+  const words = phraseWords(query);
+  const tokens = contentWords(words);
+  if (tokens.size < 4) return [];
+  const phrase = " " + words.join(" ") + " ";
+  const frequency = new Map();
+  const entries = KINDS.flatMap(k => searchable(k, catalog).map(item => ({ kind: k, item })));
+  const matches = [];
+  for (const entry of entries) {
+    const names = namesOf(entry.item).map(phraseWords);
+    const hits = [...contentWords(names.flat())].filter(t => tokens.has(t));
+    for (const t of hits) frequency.set(t, (frequency.get(t) ?? 0) + 1);
+    if (hits.length < 2 || (kind && kind !== entry.kind)) continue;
+    const exact = names.some(n => contentWords(n).size >= 2 && phrase.includes(" " + n.join(" ") + " "));
+    matches.push({ entry, hits, exact });
+  }
+  return matches.flatMap(({ entry, hits, exact }) => {
+    if (!exact && !hits.some(t => frequency.get(t) === 1)) return [];
+    // A whole phrase leads. Break ties by how distinctive the matched words are.
+    const specificity = hits.reduce((sum, t) => sum + Math.log(entries.length / frequency.get(t)), 0);
+    return [{ ...entry, score: Number(exact) + specificity / (tokens.size * Math.log1p(entries.length)) }];
+  });
+}
+
+// ID beats name, name beats alias. Within each tier the original relevance order is stable.
+function exploreTier({ item, exactAlias }, query, counts) {
+  if (normalize(item.id) === query) return 0;
+  if ([item.name, item.nameVi].some(n => n && normalize(n) === query)) return 1;
+  if (exactAlias || aliasesOf(item).some(a => normalize(a) === query)) return 2;
+  return (counts?.get(item.id) ?? 0) < FAMILIAR_OPENS ? 3 : 4;
+}
+
+const GENERIC_ID_WORDS = new Set([
+  "card", "panel", "button", "bar", "row", "item", "box", "section", "form", "input",
+  "list", "menu", "status", "text", "image", "icon", "header", "footer", "dark", "light",
+  "compact", "minimal", "smooth", "inline", "floating", "desktop", "mobile", "app",
+  "view", "page", "screen", "layout", "base", "web", "phone", "group", "grid", "mode",
+  "state", "style", "theme", "color", "size", "type", "action", "control", "custom",
+  "simple", "quick", "smart", "auto", "live", "real", "full", "mini", "micro", "mega", "empty",
+]);
+
+/**
+ * Fallback when normal search misses (e.g. "popover widget panel" or "outline tree collapsible"):
+ * keep items whose core ID or rare name token appears explicitly in the query.
+ */
+function partialNameMatches(query, catalog, kind) {
+  const q = normalize(query);
+  const qWords = q.split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !SPECIMEN_STOP.has(w) && !SCREEN_STOP.has(w));
+  if (!qWords.length) return [];
+  const qSet = new Set(qWords);
+  const entries = KINDS.flatMap(k => searchable(k, catalog).map(item => ({ kind: k, item })));
+
+  const idTokensOf = item => {
+    const raw = [item.id, item.name].filter(Boolean).join(" ");
+    return [...new Set(
+      normalize(raw).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !SPECIMEN_STOP.has(w) && !SCREEN_STOP.has(w) && !GENERIC_ID_WORDS.has(w)),
+    )];
+  };
+
+  const freq = new Map();
+  const entryTokens = entries.map(entry => {
+    const toks = idTokensOf(entry.item);
+    for (const t of toks) freq.set(t, (freq.get(t) ?? 0) + 1);
+    return { entry, toks };
+  });
+
+  const out = [];
+  for (const { entry, toks } of entryTokens) {
+    if (kind && kind !== entry.kind) continue;
+    const normId = normalize(entry.item.id).replace(/-/g, " ");
+    const idParts = normId.split(" ").filter(w => w.length >= 3 && !GENERIC_ID_WORDS.has(w));
+    const wholeIdHit = idParts.length > 0 && containsWord(q, normId);
+    const rareHits = toks.filter(t => (qSet.has(t) || [...qSet].some(qw => nearWord(qw, t))) && (freq.get(t) ?? 99) <= 6);
+    if (!wholeIdHit && !rareHits.length) continue;
+    const rarity = rareHits.reduce((sum, t) => sum + Math.log(entries.length / (freq.get(t) || 1)), 0);
+    const score = (wholeIdHit ? 10 : 0) + rarity;
+    out.push({ ...entry, score });
+  }
+  return out;
+}
+
+/** Rank before limiting so moving a peer never duplicates it or evicts #1 in auto mode. */
+export function searchAll(query, catalog, { kind, limit = 8, explore, usageCounts } = {}) {
   const kinds = kind ? [kind] : KINDS;
-  return kinds
-    .flatMap((k, ki) => scoreKind(k, query, catalog).map((x, i) => ({ kind: k, item: x.item, score: x.score, ki, i })))
-    .sort((a, b) => b.score - a.score || a.ki - b.ki || a.i - b.i)
-    .slice(0, limit)
-    .map(({ kind: k, item, score }) => ({ kind: k, item, score }));
+  let rows = kinds.flatMap(k => scoreKind(k, query, catalog).map(x => ({ kind: k, ...x })));
+  if (!rows.length) rows = longQueryMatches(query, catalog, kind);
+  if (!rows.length) rows = partialNameMatches(query, catalog, kind);
+  rows.sort((a, b) => b.score - a.score);
+  if (explore === true) {
+    const q = normalize(query);
+    const tier = new Map(rows.map(r => [r, exploreTier(r, q, usageCounts)]));
+    rows.sort((a, b) => tier.get(a) - tier.get(b));
+  } else if (explore === undefined && limit > 1 && rows[0]?.kind === "specimen") {
+    const peer = lessUsedPeer(rows[0].item, catalog, usageCounts);
+    if (peer && peer.opens < FAMILIAR_OPENS) {
+      const index = rows.findIndex(r => r.item === peer.item);
+      const row = index < 0 ? { kind: "specimen", item: peer.item, score: 0 } : rows.splice(index, 1)[0];
+      rows.splice(1, 0, { ...row, action: peer.action });
+    }
+  }
+  return rows.slice(0, limit).map(({ exactAlias, ...row }) => row);
 }
 
 /**

@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SPECIMENS, searchSpecimens as appSearch } from "@/data/specimens";
 import { KITS } from "@/lib/appkit";
 // @ts-expect-error plain .mjs without type declarations
-import { kitWithBase, searchAll, searchSpecimens } from "../../mcp/search.mjs";
+import { PEER_GROUPS, kitWithBase, parseUsageCounts, searchAll, searchSpecimens } from "../../mcp/search.mjs";
 import { ARCHIVE_IDS, BLOCK_SPECIMENS, specimenKits } from "@/data/specimen-tiers";
 import { countUiGets } from "@/lib/specimen-usage";
 
@@ -58,7 +58,7 @@ describe("shared specimen search (mcp/search.mjs)", () => {
   });
 
   it("returns the same order as the app's searchSpecimens", () => {
-    for (const q of ["nảy", "trượt dưới", "kính mờ", "skeleton", "giữ nguyên trên cùng", "toast", "kéo thả", "checkout", "pricing page", "card hover", "cards", "loading"]) {
+    for (const q of ["nảy", "trượt dưới", "kính mờ", "skeleton", "giữ nguyên trên cùng", "toast", "kéo thả", "checkout", "pricing page", "card hover", "cards", "loading", "mobile settings", "điện thoại cài đặt"]) {
       expect(search(q, SPECIMENS).map((s) => s.id), q).toEqual(appSearch(q).map((s) => s.id));
     }
   });
@@ -80,19 +80,24 @@ describe("layout search", () => {
   });
 });
 
+async function connectCatalog(studioDir: string) {
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: [CATALOG_MCP],
+    env: { ...process.env, PROMPTING_URL: "http://127.0.0.1:1", STUDIO_DIR: studioDir, STUDIO_AGENT_NAME: "vitest" } as Record<string, string>,
+  });
+  const client = new Client({ name: "catalog-test", version: "1.0.0" });
+  await client.connect(transport);
+  return client;
+}
+
 describe("prompting-catalog MCP without the dev server", () => {
   let client: Client;
   let studioDir: string;
 
   beforeAll(async () => {
     studioDir = mkdtempSync(path.join(tmpdir(), "catalog-mcp-"));
-    const transport = new StdioClientTransport({
-      command: process.execPath,
-      args: [CATALOG_MCP],
-      env: { ...process.env, PROMPTING_URL: "http://127.0.0.1:1", STUDIO_DIR: studioDir, STUDIO_AGENT_NAME: "vitest" } as Record<string, string>,
-    });
-    client = new Client({ name: "catalog-test", version: "1.0.0" });
-    await client.connect(transport);
+    client = await connectCatalog(studioDir);
   });
 
   afterAll(async () => {
@@ -132,10 +137,12 @@ describe("prompting-catalog MCP without the dev server", () => {
   it("ui_get specifies each layout's first screen budget, menu and visible action", async () => {
     const catalog = loadCatalog();
     const { layouts, meta } = catalog;
-    expect(layouts?.length).toBeGreaterThanOrEqual(6);
-    expect(layouts.length).toBeLessThanOrEqual(10);
+    expect(layouts?.length).toBe(8 + KITS.length);
     expect(new Set(layouts.map(l => l.id)).size).toBe(meta.counts.layouts);
     expect(meta.counts.layouts).toBe(layouts.length);
+    for (const k of KITS) {
+      expect(layouts.some(l => l.id === `layout-kit-${k.id}`), k.id).toBe(true);
+    }
     for (const { id, name, nameVi } of layouts) {
       for (const query of [name, nameVi]) {
         expect(searchAll(query, catalog, { kind: "layout", limit: 1 })[0]?.item.id, query).toBe(id);
@@ -143,11 +150,15 @@ describe("prompting-catalog MCP without the dev server", () => {
       const item = await lookup(id);
       expect(item).toMatchObject({ kind: "layout", id });
       expect(item.densityBudget.scope).toMatch(/trước khi cuộn/);
-      expect(item.source.variant).toMatch(/^_Selected-/);
+      if (item.source) {
+        expect(item.source.variant).toMatch(/^_Selected-/);
+      } else {
+        expect(KITS.some(k => k.id === item.kitId), id).toBe(true);
+      }
       const { maxSecondaryBlocks, secondaryBlocks, secondaryMenu } = item.densityBudget;
       expect(maxSecondaryBlocks).toBe(secondaryBlocks.length);
       expect(maxSecondaryBlocks).toBeGreaterThanOrEqual(0);
-      expect(secondaryMenu).toMatch(/menu/i);
+      expect(secondaryMenu).toMatch(/menu|nhóm gập|trang con/i);
       expect(item.collapse.when).toMatch(/\S/);
       expect(item.collapse.keepVisible).toMatch(/\S/);
     }
@@ -245,6 +256,30 @@ describe("prompting-catalog MCP without the dev server", () => {
     expect(typeof rows[0].ms).toBe("number");
     expect(rows.some((r) => r.ok === false && r.id === "khong-co")).toBe(true);
   });
+
+  it("promotes one functional alternative in column three on the third open, even with a warm cache", async ({ onTestFinished }) => {
+    const isolated = await connectCatalog(path.join(studioDir, "opens"));
+    onTestFinished(() => isolated.close());
+    const find = async (explore?: boolean) => textOf(await isolated.callTool({
+      name: "ui_search", arguments: { query: "accordion", limit: 2, explore },
+    })).split("\n");
+    const get = async () => textOf(await isolated.callTool({ name: "ui_get", arguments: { id: "accordion" } }));
+    const base = await find(false);
+    expect(base).toHaveLength(1);
+    expect(await get()).not.toContain("Thử ");
+    await get();
+    expect(await find()).toEqual(base);
+    await get();
+    const lines = await find();
+    expect(lines[0]).toBe(base[0]);
+    expect(lines[1]).toMatch(/^collapsible-sidebar \| [^|]+ \| [^|]+ít mở[^|]+ \| specimen$/);
+    expect(await find(false)).toEqual(base);
+    const out = await get();
+    expect(JSON.parse(out.split("\n\n")[0]).id).toBe("accordion");
+    expect(out.split("\n").filter(l => l.includes("Thử "))).toHaveLength(1);
+    expect(out).toContain("collapsible-sidebar");
+    expect(out).not.toContain("dock-magnify");
+  });
 });
 
 describe("specimen tiers", () => {
@@ -277,5 +312,97 @@ describe("specimen tiers", () => {
       '{"tool":"ui_get","id":',
     ].join("\n");
     expect(countUiGets(log)).toEqual({ "bottom-sheet": 2 });
+  });
+});
+
+describe("anti-rut explore mode and common aliases", () => {
+  it("finds results for common English and Vietnamese queries that used to 0-hit", () => {
+    const c = loadCatalog();
+    for (const q of ["dialog", "alert", "badge", "sparkline", "danh sách", "mobile", "settings", "shop"]) {
+      const hits = searchAll(q, c, { limit: 5 });
+      expect(hits.length, q).toBeGreaterThan(0);
+    }
+  });
+
+  it("explore mode demotes heavily used specimens so fresh matching alternatives surface", () => {
+    const c = loadCatalog();
+    const base = searchAll("tab", c, { kind: "specimen", limit: 5 }) as { item: { id: string } }[];
+    expect(base.length).toBeGreaterThanOrEqual(2);
+    const topId = base[0].item.id;
+    const heavyUsage = new Map([[topId, 40]]);
+    const explored = searchAll("tab", c, { kind: "specimen", limit: 5, explore: true, usageCounts: heavyUsage }) as { item: { id: string } }[];
+    expect(explored[0].item.id).not.toBe(topId);
+  });
+
+  const catalog = loadCatalog();
+  const ids = (query: string, options: Record<string, unknown> = {}): string[] =>
+    searchAll(query, catalog, options).map((r: { item: Specimen }) => r.item.id);
+
+  it("does not interpret a phone as a bottom sheet", () => {
+    expect(ids("mobile")[0]).not.toBe("bottom-sheet");
+    expect(ids("mobile settings")[0]).not.toBe("bottom-sheet");
+    expect(ids("cài đặt điện thoại", { kind: "specimen" })).not.toContain("bottom-sheet");
+  });
+
+  it("counts only successful opens in the last 30 days", () => {
+    const now = Date.now();
+    const log = [0, 30, 31, -1, NaN].map(days => JSON.stringify({
+      at: new Date(now - days * 86400000), tool: "ui_get", id: "accordion", ok: true,
+    }));
+    log.push("{", JSON.stringify({ at: new Date(now), tool: "ui_get", id: "accordion", ok: false }));
+    expect(parseUsageCounts(log.join("\n"), now).get("accordion")).toBe(2);
+  });
+
+  it("uses only real core peers and moves the least opened once, before limiting", () => {
+    const core = catalog.specimens.filter(s => s.tier !== "archive").map(s => s.id);
+    for (const group of PEER_GROUPS) {
+      expect(group.ids.length).toBeGreaterThan(1);
+      for (const id of group.ids) expect(core).toContain(id);
+    }
+    const usageCounts = new Map([["bottom-sheet", 3], ["action-sheet", 2], ["popover", 1]]);
+    const opts = { usageCounts, limit: 2 };
+    expect(ids("bottom sheet", opts)).toEqual(["bottom-sheet", "slide-over-drawer"]);
+    expect(ids("bottom sheet", { ...opts, limit: 1 })).toEqual(["bottom-sheet"]);
+    expect(ids("bottom sheet", { ...opts, explore: false })).toEqual(["bottom-sheet", "action-sheet"]);
+    usageCounts.set("action-sheet", 0);
+    const results = ids("bottom sheet", { usageCounts });
+    expect(results[1]).toBe("action-sheet");
+    expect(new Set(results).size).toBe(results.length);
+    for (const id of ["action-sheet", "slide-over-drawer", "popover"]) usageCounts.set(id, 3);
+    expect(ids("bottom sheet", { usageCounts })).toEqual(ids("bottom sheet"));
+  });
+
+  it("pins exact IDs, names and aliases in explore, even with a hot match and limit 1", () => {
+    for (const [q, id] of [["bottom-sheet", "bottom-sheet"], ["Sticky Header", "sticky-header"],
+      ["nền trượt", "segmented-control"], ["kéo từ đáy", "bottom-sheet"], ["live transcript subtitles", "transcript"],
+      ["bảng nhóm theo đầu não", "grouped-board"]]) {
+      const opts = { explore: true, usageCounts: new Map([[id, 40]]), limit: 1 };
+      expect(ids(q, opts)[0], q).toBe(id);
+    }
+  });
+
+  it("partitions non-exact matches at three opens without reordering either tier by opens", () => {
+    const opts = { kind: "specimen" };
+    const base = ids("tab", opts);
+    const usageCounts = new Map([[base[0], 30], [base[1], 2], [base[3], 3]]);
+    expect(ids("tab", { ...opts, usageCounts, explore: true })).toEqual([base[1], base[2], base[0], base[3]]);
+  });
+
+  it("relaxes only a miss with a phrase or distinctive term and honors kind", () => {
+    expect(ids("empty state ảnh nền tiêu đề")[0]).toBe("empty-state");
+    expect(ids("inline rename editable section header", { kind: "specimen" })[0]).toBe("inline-edit");
+    expect(ids("empty state ảnh nền tiêu đề", { kind: "kit" })).not.toContain("empty-state");
+    for (const q of ["xyzqq không có", "xyzqq không có qqq zzz vvv", "inline inline inline rename zzz zzz zzz zzz zzz",
+      "xyzqq empty xyzqq xyzqq xyzqq state", "xyzqq rename abc def ghi", "nổi bật sang trọng editorial"]) {
+      expect(ids(q), q).toEqual([]);
+    }
+  });
+
+  it("finds specimens when a partial ID/name appears inside a descriptive multi-word query", () => {
+    expect(ids("popover widget panel")).toContain("popover");
+    expect(ids("outline tree collapsible")).toContain("tree-view");
+    expect(ids("copy share link")).toContain("copy-morph");
+    expect(ids("settings theme preset selector segmented")[0]).toBe("segmented-control");
+    expect(ids("thông báo cập nhật bản mới changelog toast")[0]).toBe("toast-notification");
   });
 });
