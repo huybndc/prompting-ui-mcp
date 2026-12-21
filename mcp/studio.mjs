@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Prompting UI Studio MCP: lets any agent capture, upload and look at saved screens in the /studio library.
-// Thin stdio wrapper over the Prompting HTTP API, so the dev server (default http://localhost:3000) must be running.
+// Uses the HTTP API when the Prompting dev server is running, and falls back to standalone in-process execution when it is not.
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,12 +9,16 @@ import { compactCoverage, compactQueue, compactScreens } from "./compact.mjs";
 import { phoneFindings } from "./phone-check.mjs";
 import { detectWithDensity } from "./density-check.mjs";
 import { IMPECCABLE_VERSION, checkTargetUrl, findBrowser, findImpeccableCli, runDetect, analyzeFindings } from "./design-check.mjs";
+import { callLocalRoute, isConnectError } from "./studio-standalone.mjs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BASE = (process.env.PROMPTING_URL || "http://localhost:3000").replace(/\/$/, "");
+const STANDALONE_MODE = (process.env.STUDIO_STANDALONE || "").trim().toLowerCase();
+const FORCE_STANDALONE = STANDALONE_MODE === "1" || STANDALONE_MODE === "true";
+const DISABLE_STANDALONE = STANDALONE_MODE === "0" || STANDALONE_MODE === "false";
 const AGENT = process.env.STUDIO_AGENT_NAME || "agent";
 const DEVICES = ["iphone", "ipad", "desktop"];
 const STUDIO_DIR = process.env.STUDIO_DIR || join(HERE, "..", ".studio");
@@ -29,13 +33,20 @@ async function logCheck(entry) {
   }
 }
 
-async function api(path, init) {
-  let res;
+async function requestApi(path, init) {
+  if (FORCE_STANDALONE) return callLocalRoute(path, init);
   try {
-    res = await fetch(`${BASE}${path}`, init);
-  } catch {
-    throw new Error(`Không kết nối được Prompting tại ${BASE}. Bật dev server trước (npm run dev).`);
+    return await fetch(`${BASE}${path}`, init);
+  } catch (err) {
+    if (DISABLE_STANDALONE || !isConnectError(err)) {
+      throw new Error(`Không kết nối được Prompting tại ${BASE}${!isConnectError(err) ? " (ngắt kết nối sau khi gửi, không tự chạy lại để tránh trùng dữ liệu)" : ". Bật dev server trước (npm run dev)."}`);
+    }
+    return callLocalRoute(path, init);
   }
+}
+
+async function api(path, init) {
+  const res = await requestApi(path, init);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
   return data;
@@ -59,10 +70,10 @@ const brief = (s) => ({
 });
 
 const server = new McpServer(
-  { name: "prompting-studio", version: "0.4.0" },
+  { name: "prompting-studio", version: "0.5.0" },
   {
     instructions:
-      "Vòng làm UI cho agent: 1) Tìm mẫu ở MCP prompting-catalog (ui_search, ui_get) trước khi tự thiết kế. 2) Sửa code, rồi studio_capture (giữ nguyên app/name/state để thành bản mới; luồng nhiều bước dùng steps và kết bằng expect). 3) studio_check(url) quét kỹ thuật và đo mật độ. Nếu thiếu số đo thì chưa chấm bố cục và mật độ. Dùng capturedId để đo theo trạng thái đã chụp, screenId hoặc compareUrl làm mốc app thật. Sửa lỗi rồi quét lại. 4) studio_review(id, nhận xét) cho từng màn đã chụp. 5) studio_coverage để biết trạng thái/thiết bị còn thiếu, studio_run_flow để chạy cả luồng. 6) studio_review_queue để đọc mockup User đã duyệt và các yêu cầu sửa; agent không duyệt thay User. Cần dev server Prompting đang chạy (trừ studio_check).",
+      "Vòng làm UI cho agent: 1) Tìm mẫu ở MCP prompting-catalog (ui_search, ui_get) trước khi tự thiết kế. 2) Sửa code, rồi studio_capture (giữ nguyên app/name/state để thành bản mới; luồng nhiều bước dùng steps và kết bằng expect). 3) studio_check(url) quét kỹ thuật và đo mật độ. Nếu thiếu số đo thì chưa chấm bố cục và mật độ. Dùng capturedId để đo theo trạng thái đã chụp, screenId hoặc compareUrl làm mốc app thật. Sửa lỗi rồi quét lại. 4) studio_review(id, nhận xét) cho từng màn đã chụp. 5) studio_coverage để biết trạng thái/thiết bị còn thiếu, studio_run_flow để chạy cả luồng. 6) studio_review_queue để đọc mockup User đã duyệt và các yêu cầu sửa; agent không duyệt thay User. Chạy độc lập không cần dev server Prompting (tự dùng PROMPTING_URL nếu đang chạy, hoặc xử lý trực tiếp trong tiến trình khi server tắt).",
   },
 );
 
@@ -309,12 +320,7 @@ server.registerTool(
     const s = screens.find((x) => x.id === id);
     if (!s) throw new Error("Không tìm thấy màn này");
     const q = scale && scale < 1 ? `?scale=${scale}` : "";
-    let res;
-    try {
-      res = await fetch(`${BASE}/api/studio/image/${id}${q}`);
-    } catch {
-      throw new Error(`Không kết nối được Prompting tại ${BASE}`);
-    }
+    const res = await requestApi(`/api/studio/image/${id}${q}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = Buffer.from(await res.arrayBuffer()).toString("base64");
     return { content: [{ type: "image", data, mimeType: "image/png" }, ...text(brief(s)).content] };

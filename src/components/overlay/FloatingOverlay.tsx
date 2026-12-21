@@ -8,8 +8,6 @@ import { lookupTerm } from "@/data/glossary";
 import { scopeLabels, layerLabels } from "@/data/specimens";
 import { Favorite } from "@/components/specimens/Favorite";
 import { SpecimenStage } from "@/components/specimens";
-import { AudioControls } from "@/components/ui/AudioControls";
-import { usePronounce } from "@/hooks/usePronounce";
 
 export interface TermPayload {
   term: string;
@@ -36,12 +34,9 @@ export function FloatingOverlay({ payload, onClose, onUseSpecimen, isSelected, t
   const gloss = lookupTerm(t?.term ?? specimen?.name ?? "");
 
   const title = t?.term ?? specimen?.name ?? "";
-  const ipaStatic = t?.ipa || gloss?.ipa || specimen?.ipa || "";
+  const ipa = t?.ipa || gloss?.ipa || specimen?.ipa || "";
   const meaning = t?.meaning || gloss?.meaning || specimen?.description || "";
   const hayDocNham = t?.hayDocNham || gloss?.hayDocNham || "";
-  const speakWord = t ? t.term.replace(/\(.*?\)/g, "").trim() : specimen?.name.replace(/\(.*?\)/g, "").trim() ?? "";
-
-  const { play, status, rate, ipa, source } = usePronounce(speakWord);
   const selected = specimen ? isSelected(specimen.id) : false;
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -50,8 +45,6 @@ export function FloatingOverlay({ payload, onClose, onUseSpecimen, isSelected, t
     cardRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
-      const target = e.target as HTMLElement;
-      const typing = target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable;
       if (e.key === "Escape") onClose();
       else if (e.key === "Tab" && cardRef.current) {
         const nodes = Array.from(
@@ -75,9 +68,6 @@ export function FloatingOverlay({ payload, onClose, onUseSpecimen, isSelected, t
           e.preventDefault();
           first.focus();
         }
-      } else if (!typing && (e.key === "p" || e.key === "P") && !e.metaKey && !e.ctrlKey) {
-        e.preventDefault();
-        play(e.shiftKey ? 0.75 : 1);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -88,7 +78,7 @@ export function FloatingOverlay({ payload, onClose, onUseSpecimen, isSelected, t
       document.body.style.overflow = overflow;
       prev?.focus?.();
     };
-  }, [onClose, play]);
+  }, [onClose]);
 
   const category = specimen ? CATEGORIES.find((c) => c.id === specimen.category) : null;
 
@@ -123,7 +113,7 @@ export function FloatingOverlay({ payload, onClose, onUseSpecimen, isSelected, t
             <h2 className="mt-2 text-[26px] font-bold leading-tight tracking-[-0.03em]">{title}</h2>
             {specimen && <p className="mt-0.5 font-serif text-[19px] italic leading-snug text-muted">{specimen.nameVi}</p>}
             {t?.from && !specimen && <p className="mt-0.5 font-serif text-[19px] italic leading-snug text-muted">“{t.from}”</p>}
-            <div className="mt-2 font-mono text-[13px] text-ink/80">{ipa || ipaStatic}</div>
+            <div className="mt-2 font-mono text-[13px] text-ink/80">{ipa}</div>
           </div>
           <button
             type="button"
@@ -133,10 +123,6 @@ export function FloatingOverlay({ payload, onClose, onUseSpecimen, isSelected, t
           >
             <X className="h-4 w-4" />
           </button>
-        </div>
-
-        <div className="mt-4">
-          <AudioControls status={status} rate={rate} onPlay={play} source={source} />
         </div>
 
         {specimen && (
@@ -178,7 +164,7 @@ export function FloatingOverlay({ payload, onClose, onUseSpecimen, isSelected, t
               {selected ? "Đã dùng trong Prompt" : "Dùng vào Prompt"}
             </motion.button>
           )}
-          <span className="ml-auto hidden font-mono text-[10px] uppercase tracking-[0.1em] text-muted sm:block">P · ⇧P chậm · Esc</span>
+          <span className="ml-auto hidden font-mono text-[10px] uppercase tracking-[0.1em] text-muted sm:block">Esc</span>
         </div>
       </motion.div>
     </div>

@@ -8,7 +8,7 @@ import {
   type StudioFlowsPayload,
 } from "./studio-flows";
 
-const FLOWS_DIR = path.join(process.cwd(), "docs", "flows");
+const FLOWS_DIR = process.env.STUDIO_FLOWS_DIR || path.join(process.cwd(), "docs", "flows");
 const PATTERNS_DIR = path.join(FLOWS_DIR, "patterns");
 
 export async function loadStudioFlows(): Promise<StudioFlowsPayload> {

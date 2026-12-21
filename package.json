@@ -1,6 +1,6 @@
 {
   "name": "prompting",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Local MCP servers for coding agents to find UI patterns and capture screens for review.",
   "scripts": {
@@ -10,8 +10,7 @@
     "typecheck": "tsc --noEmit",
     "catalog": "node scripts/build-catalog.mjs",
     "pretest": "npm run catalog",
-    "test": "vitest run",
-    "check:prompting": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/checkPrompting.ts"
+    "test": "vitest run"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

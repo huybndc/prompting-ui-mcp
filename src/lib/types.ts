@@ -78,11 +78,3 @@ export interface DecodeResponse {
   latencyMs: number;
   provider: "groq" | "groq-backup" | "offline";
 }
-
-export interface PronounceResponse {
-  word: string;
-  audioUrl: string | null;
-  ipa: string | null;
-  /** For multi-word terms without a single recording: per-word US MP3s played in sequence. */
-  parts?: { word: string; audioUrl: string }[];
-}

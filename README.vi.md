@@ -1,14 +1,14 @@
 [English](README.md) | **Tiếng Việt**
 
-# Prompting UI MCP
+# Prompting UI MCP (v0.2.0)
 
-Prompting cung cấp hai máy chủ MCP chạy trên máy của bạn. Agent có thể tìm mẫu giao diện, đọc mã mẫu rồi chụp màn hình dự án ở nhiều kích thước để kiểm tra kết quả.
+Prompting cung cấp hai máy chủ MCP chạy cục bộ cho coding agent làm giao diện: tra mẫu, đọc mã mẫu, chụp màn hình ở nhiều kích thước và tự chạy bộ kiểm tra bố cục/điện thoại mà không cần dựng sẵn web server.
 
 ![Prompting UI MCP với biểu đồ có nút chọn khoảng thời gian, các công tắc và hai mẫu hiệu ứng nền trong Catalog](docs/images/01-cover.png)
 
-- **prompting-catalog** tìm bố cục, hiệu ứng và bộ màn hình bằng tiếng Việt hoặc tiếng Anh. Sau khi cài, bạn có thể tra mẫu khi mất mạng.[^catalog]
-- **prompting-studio** chụp trang, lưu từng phiên bản và trả ảnh cho agent xem lại. Bạn có thể kết nối thêm khi cần kiểm tra dự án đang chạy.
-- Chụp xong, agent có thể gọi `studio_check` để quét trang đang chạy bằng Impeccable và kiểm tra vùng bấm, cỡ chữ trong ô nhập và phần tràn ngang trên điện thoại.
+- **prompting-catalog** tìm 37 bố cục, 161 mẫu tương tác, 29 bộ màn hình App Kit, 15 template và 12 tài nguyên UI bằng tiếng Việt hoặc tiếng Anh. Sau khi cài có thể chạy hoàn toàn offline.[^catalog]
+- **prompting-studio** chụp trang ở 3 kích thước thiết bị, lưu từng phiên bản, kiểm độ phủ luồng và trả ảnh cho agent xem lại. **Chạy độc lập trong tiến trình trên Node.js 24** - không bắt buộc bật server Next.js (tự dùng `PROMPTING_URL` nếu giao diện `/studio` đang chạy).
+- **`studio_check` và cổng kiểm CLI** quét trang bằng Impeccable + kiểm điện thoại (vùng bấm, cỡ chữ ô nhập, tràn ngang, chồng chữ, lỗi console), xếp hạng **3 việc cần sửa trước** theo độ nặng, và kèm cổng kiểm dòng lệnh `mcp/studio-gate.mjs` cho CI hoặc hook nghiệm thu.
 
 ## Kết nối Catalog
 
@@ -18,52 +18,59 @@ Cài Node.js 24. Nếu bạn chỉ cần dùng Catalog (không cần Next.js hay
 cd mcp && npm install
 ```
 
-Hoặc chạy `npm ci` ở thư mục gốc nếu bạn định dùng thêm Studio. Thêm máy chủ kiểu stdio vào cấu hình MCP của agent (không bắt buộc đặt thư mục làm việc khi dùng đường dẫn đầy đủ):
+Hoặc chạy `npm ci` ở thư mục gốc nếu bạn định dùng thêm Studio. Thêm máy chủ stdio vào cấu hình MCP của agent (không bắt buộc đặt thư mục làm việc khi dùng đường dẫn đầy đủ):
 
 - Tên - `prompting-catalog`
-- Lệnh - `node mcp/catalog.mjs` (hoặc dùng đường dẫn đầy đủ mà không cần đặt thư mục làm việc)
+- Lệnh - `node mcp/catalog.mjs`
 
 Thử giao cho agent một việc.
 
 > Tìm mẫu giữ thanh tiêu đề ở mép trên khi cuộn danh sách. Đọc mã mẫu rồi giải thích nên đặt vùng cuộn ở đâu. Chưa sửa code.
 
-Agent có thể gọi `ui_search` với `{"query":"sticky header"}` (hoặc thêm `"explore": true` để ưu tiên các mẫu ít dùng, tránh lặp lại lối mòn) rồi gọi `ui_get` với `{"id":"sticky-header"}`. Kết quả có thông số CSS, câu mô tả ngắn và `codePath` trỏ tới mã React mẫu. Nếu cần cả bộ màn hình, lấy mã bộ mẫu từ kết quả tìm kiếm rồi gọi `ui_kit`.
+Agent gọi `ui_search` với `{"query":"sticky header"}` (hoặc thêm `"explore": true` để ưu tiên các mẫu ít dùng) rồi gọi `ui_get` với `{"id":"sticky-header"}`. Kết quả có thông số CSS, câu mô tả ngắn và `codePath` trỏ tới mã React mẫu. Nếu cần cả bộ màn hình, lấy mã bộ mẫu từ kết quả tìm kiếm rồi gọi `ui_kit`.
 
 ![Catalog trả về position: sticky và top: 0. Khi cuộn danh sách nhạc mẫu, bài Solar Echo dịch lên một hàng còn tiêu đề Track list vẫn ở nguyên vị trí.](docs/images/02-catalog.png)
 
-## Kết nối thêm Studio
+## Kết nối thêm Studio (Chạy độc lập hoặc kèm giao diện `/studio`)
 
-Để chụp màn hình, mở terminal riêng tại thư mục gốc của repo và chạy API cục bộ. Trên Linux, cài Chromium bằng lệnh đầu tiên hoặc đặt `STUDIO_CHROMIUM` trỏ tới tệp chạy Chromium có sẵn.
+Cài gói ở thư mục gốc và Chromium headless shell (hoặc đặt `STUDIO_CHROMIUM` trỏ tới tệp Chromium có sẵn):
 
 ```sh
+npm ci
 npx playwright-core install --only-shell chromium
-npm run dev -- --hostname 127.0.0.1
 ```
 
-Thêm máy chủ stdio thứ hai (không bắt buộc đặt thư mục làm việc khi dùng đường dẫn đầy đủ).
+Thêm máy chủ stdio thứ hai vào cấu hình MCP:
 
 - Tên - `prompting-studio`
-- Lệnh - `node mcp/studio.mjs` (hoặc dùng đường dẫn đầy đủ mà không cần đặt thư mục làm việc)
-- Đặt `PROMPTING_URL` là `http://127.0.0.1:3000` trong cấu hình MCP. Khi gọi `studio_capture`, truyền địa chỉ trang của dự án cần kiểm tra.[^api]
-
-Yêu cầu agent chụp trang của bạn ở cả ba kích thước. Trong ví dụ dưới đây, khi màn hình hẹp lại, trình phát nhạc chuyển từ bên trái lên trên danh sách bài hát.
+- Lệnh - `node mcp/studio.mjs`
+- **Không cần bật dev server:** trên Node.js 24, `prompting-studio` tự chạy trực tiếp trong tiến trình khi `PROMPTING_URL` chưa bật, kèm khóa tệp liên tiến trình trên `.studio/index.json` để nhiều agent chụp song song không mất ảnh.[^api]
+- **Giao diện web `/studio` (tùy chọn):** nếu muốn mở trình duyệt xem lại thư viện ảnh hoặc duyệt mockup tại `/studio`, chạy `npm run dev -- --hostname 127.0.0.1` và đặt `PROMPTING_URL=http://127.0.0.1:3000`.
 
 ![Studio chụp cùng một danh sách nhạc ở ba kích thước 1280 × 720, 810 × 1080 và 402 × 874.](docs/images/03-studio.png)
 
 Để so sánh trang trước và sau khi sửa, giữ nguyên `app`, `name`, `state` và thiết bị. Gọi `studio_list_screens` với `all: true` để lấy mã của cả hai phiên bản rồi dùng `studio_get_screen` để xem từng ảnh.
 
+## Cổng kiểm CLI (`studio-gate.mjs`)
+
+Chạy trực tiếp bộ kiểm `studio_check` từ terminal, hook pre-push hoặc CI (trả mã thoát `0` khi đạt, `1` khi có lỗi chặn hoặc HTTP 4xx/5xx, `2` khi lỗi tham số/môi trường):
+
+```sh
+node mcp/studio-gate.mjs --url http://127.0.0.1:5173/dashboard --fail-on error
+```
+
 ## Quy trình gợi ý
-1. Tra mẫu trước khi vẽ.
-2. Sửa xong thì chụp đủ ba cỡ.
-3. Chạy `studio_check`, sửa lỗi rồi chụp lại.
+1. Tra mẫu trước khi vẽ (`ui_search`, `ui_get`, `ui_kit`).
+2. Sửa xong thì chụp đủ ba cỡ (`studio_capture`).
+3. Chạy `studio_check` (hoặc `mcp/studio-gate.mjs`), sửa 3 việc ưu tiên hàng đầu rồi chụp lại.
 4. Việc lớn thì nhờ thêm một agent khác xem ảnh.
-5. Mockup cần duyệt thì để người duyệt, agent chỉ đọc kết quả.
+5. Mockup cần duyệt thì để người duyệt, agent chỉ đọc kết quả (`studio_review_queue`).
 
 ## Dữ liệu và quyền truy cập
 
-- Chỉ mở API trên máy của bạn. Chỉ chụp trang bạn có quyền xem. Agent có thể gửi ảnh và kết quả gọi công cụ tới nhà cung cấp dịch vụ.
-- Mặc định, thư mục `.studio` lưu nhật ký, ảnh và nhận xét. Muốn đổi nơi lưu, đặt cùng một giá trị `STUDIO_DIR` cho API và cả hai máy chủ MCP.
-- Dùng tài khoản bạn có quyền sử dụng và tuân thủ điều khoản của từng nhà cung cấp.
+- Chỉ mở API và chụp các trang trên máy của bạn (hoặc host khai trong `STUDIO_ALLOWED_HOSTS`). Chỉ chụp trang bạn có quyền xem.
+- Mặc định thư mục `.studio` lưu nhật ký, ảnh và nhận xét. Muốn đổi nơi lưu, đặt cùng một giá trị `STUDIO_DIR` cho cả hai máy chủ MCP và giao diện web (nếu bật).
+- Xem đầy đủ danh mục tính năng và công cụ MCP tại `docs/prompting-features.md`.
 
 ## Giấy phép và ghi công
 
@@ -73,5 +80,5 @@ Yêu cầu agent chụp trang của bạn ở cả ba kích thước. Trong ví 
 
 Quang Huy Dao at Chung-Ang University - huybndc@gmail.com
 
-[^catalog]: Repo có sẵn dữ liệu tìm kiếm. Nếu sửa dữ liệu mẫu, chạy `npm run catalog` để cập nhật.
-[^api]: Catalog chạy độc lập. Studio cần API để chụp và lưu ảnh. Để kiểm tra giao diện trên máy, bạn cần Chromium và Impeccable 4.1.0. Nếu cài Impeccable ngoài bộ nhớ đệm của npx, đặt `IMPECCABLE_CLI` trỏ tới tệp CLI đã cài.
+[^catalog]: Repo có sẵn `mcp/catalog.json` (được khóa định dạng và hash bằng `mcp/catalog-integrity.test.mjs`). Nếu sửa dữ liệu mẫu, chạy `npm run catalog` để cập nhật.
+[^api]: Chế độ độc lập cần Node.js >= 22.15 (khuyên dùng Node 24). Bộ kiểm giao diện cần Chromium và Impeccable 4.1.0; nếu cài Impeccable ngoài bộ nhớ đệm npx, đặt `IMPECCABLE_CLI` trỏ tới tệp CLI.

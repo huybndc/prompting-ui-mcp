@@ -134,6 +134,15 @@ export function analyzeFindings(rows, { url, app, limit = 20, firstScan = true, 
   if (firstScan && repeated.length) {
     lines.push(`${repeated.map(g => g.id).join(", ")} - nhiều khả năng do khung mockup dùng chung, sửa ở khung`);
   }
+  const topFixes = sorted.slice(0, 3).map(g => ({
+    id: g.id, name: g.name, severity: g.severity, count: g.count, fix: g.fix,
+  }));
+  if (topFixes.length) {
+    lines.push("", `${topFixes.length} việc cần sửa trước:`);
+    topFixes.forEach((g, idx) => {
+      lines.push(`${idx + 1}. [${g.severity}] ${g.id} (${g.count} chỗ) - ${g.name}`);
+    });
+  }
   let shown = 0;
   for (const g of sorted) {
     lines.push("", `[${g.severity}] ${g.id} (${g.count} chỗ): ${g.name}`, `  Vì sao: ${g.fix}`);
@@ -144,7 +153,7 @@ export function analyzeFindings(rows, { url, app, limit = 20, firstScan = true, 
     }
     if (g.snippets.length > 3) lines.push(`  - … và ${g.snippets.length - 3} chỗ khác`);
   }
-  return { findings, ignored, summary: lines.join("\n") };
+  return { findings, ignored, topFixes, summary: lines.join("\n") };
 }
 
 export function summarizeFindings(rows, options) {

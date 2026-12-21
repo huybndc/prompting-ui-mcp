@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Boxes, Compass, Layers, Mic, Monitor, Moon, Palette, Search, Sparkles, Sun } from "lucide-react";
+import { Boxes, Compass, Layers, Monitor, Moon, Palette, Search, Sparkles, Sun } from "lucide-react";
 import { SPECIMENS } from "@/data/specimens";
 import { PALETTES, useTheme } from "@/components/theme/ThemeProvider";
 import { useOverlay } from "@/components/overlay/OverlayProvider";
@@ -49,13 +49,10 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     };
 
     const nav: CmdItem[] = [
-      { id: "nav-forge", group: "Điều hướng", label: "Forge · Viết prompt", hint: "/", icon: Sparkles, run: go("/") },
-      { id: "nav-specimens", group: "Điều hướng", label: `Specimens · Thư viện hiệu ứng (${SPECIMENS.length})`, hint: "/specimens", icon: Layers, run: go("/specimens") },
       { id: "nav-studio", group: "Điều hướng", label: "Xưởng UI · Màn hình", hint: "/studio", icon: Monitor, run: go("/studio") },
       { id: "nav-studio-flows", group: "Điều hướng", label: "Xưởng UI · Luồng kịch bản", hint: "/studio?tab=flows", icon: Compass, run: go("/studio?tab=flows") },
       { id: "nav-studio-assemble", group: "Điều hướng", label: "Xưởng UI · Lắp ráp giao diện", hint: "/studio?tab=assemble", icon: Layers, run: go("/studio?tab=assemble") },
       { id: "nav-studio-review", group: "Điều hướng", label: "Xưởng UI · Duyệt mockup", hint: "/studio?tab=review", keywords: "duyet mockup ui lab selected review", icon: Monitor, run: go("/studio?tab=review") },
-      { id: "nav-voice", group: "Điều hướng", label: "Voice · Chép lời vào Forge", hint: "/voice", icon: Mic, run: go("/voice") },
     ];
 
     const actions: CmdItem[] = [

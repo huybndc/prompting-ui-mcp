@@ -11,10 +11,7 @@ import { PalettePicker } from "@/components/theme/PalettePicker";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const NAV = [
-  { href: "/", label: "Forge" },
-  { href: "/specimens", label: "Specimens" },
   { href: "/studio", label: "Xưởng UI" },
-  { href: "/about", label: "Credits" },
 ];
 
 export function Header() {

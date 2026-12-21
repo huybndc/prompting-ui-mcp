@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Builds mcp/catalog.json from the TS data files so the prompting-catalog MCP runs without Next.js.
 // Node strips TS types itself; the hook below only adds ".ts" to extensionless relative imports.
-import { allLayouts as layouts, collapseRules } from "../mcp/layouts.mjs";
+import { allLayouts as rawLayouts, collapseRules } from "../mcp/layouts.mjs";
+const layouts = rawLayouts.map(({ source: _source, ...rest }) => rest);
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import path from "node:path";

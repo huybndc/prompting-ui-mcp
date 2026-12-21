@@ -217,17 +217,6 @@ export function AppKitEditor({ store, kit, view }: { store: AppKitStore; kit: Ki
     store.removeScreen(index);
   }
 
-  function sendToForge() {
-    try {
-      // An empty `specimenIds` releases the specimens an earlier brief attached.
-      sessionStorage.setItem("prompting-forge-draft", JSON.stringify({ text: prompt.text, source: "studio", specimenIds: [] }));
-    } catch {
-      toast("Trình duyệt chặn lưu tạm, chưa chuyển được prompt");
-      return;
-    }
-    router.push("/");
-  }
-
   function endDrag() {
     drag.current = null;
     setDropAt(null);
@@ -343,8 +332,6 @@ export function AppKitEditor({ store, kit, view }: { store: AppKitStore; kit: Ki
       }
     } else if (action.type === "delete-block" && selected !== null) {
       store.removeBlock(screenIndex, selected);
-    } else if (action.type === "send-to-forge") {
-      sendToForge();
     }
   };
 
@@ -636,13 +623,6 @@ export function AppKitEditor({ store, kit, view }: { store: AppKitStore; kit: Ki
               : `Đã bỏ phần chữ trong khối để vừa ${FORGE_INPUT_LIMIT} ký tự của Forge.`}
           </p>
         )}
-        <button
-          type="button"
-          onClick={sendToForge}
-          className="inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-ink px-3 py-2.5 text-[13.5px] font-semibold text-canvas transition-colors hover:bg-signal"
-        >
-          Forge <ArrowRight className="h-4 w-4" /> (click hoặc Enter)
-        </button>
       </aside>
     </div>
   );

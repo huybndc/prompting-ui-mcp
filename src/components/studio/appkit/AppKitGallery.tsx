@@ -179,16 +179,6 @@ export function AppKitGallery({ store }: { store: AppKitStore }) {
   const custom = (patch: Parameters<typeof customizeTheme>[1]) => setTheme(customizeTheme(theme, patch));
   const kits = KITS.filter((k) => !category || k.category === category).map((k) => resolveKit(data, k.id)!);
 
-  function sendGuToForge() {
-    try {
-      sessionStorage.setItem("prompting-forge-draft", JSON.stringify({ ...guBrief(theme), source: "studio" }));
-    } catch {
-      toast("Trình duyệt chặn lưu tạm, chưa chuyển được gu");
-      return;
-    }
-    router.push("/");
-  }
-
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-3.5 pb-8 pt-3.5 md:px-5">
       {notice && (
@@ -241,9 +231,6 @@ export function AppKitGallery({ store }: { store: AppKitStore }) {
             </label>
           ))}
         </div>
-        <button type="button" onClick={sendGuToForge} className={`${button} mt-[3px]`}>
-          Gửi gu sang Forge
-        </button>
       </div>
 
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Dạng app">

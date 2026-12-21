@@ -1,5 +1,5 @@
-import { Forge } from "@/components/forge/Forge";
+import { redirect } from "next/navigation";
 
 export default function HomePage() {
-  return <Forge />;
+  redirect("/studio");
 }

@@ -808,19 +808,6 @@ export function Studio() {
     setTimeout(() => setCopiedToken(false), 1800);
   }
 
-  function sendAssembleToForge() {
-    const text = buildDesignBrief(app, assemble);
-    try {
-      sessionStorage.setItem(
-        "prompting-forge-draft",
-        JSON.stringify({ text, source: "studio", specimenIds: assemble.specimens }),
-      );
-    } catch {
-      /* ignore */
-    }
-    router.push("/");
-  }
-
   async function runActiveFlow() {
     if (!activeFlow) return;
     setRunningFlow(true);
@@ -1372,13 +1359,6 @@ export function Studio() {
                 >
                   {copiedToken ? <Check className="h-3.5 w-3.5 text-signal" /> : <Copy className="h-3.5 w-3.5" />}
                   {copiedToken ? "Đã chép" : "Xuất token"}
-                </button>
-                <button
-                  type="button"
-                  onClick={sendAssembleToForge}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline-strong bg-elevated px-3 py-1.5 text-[12.5px] font-medium hover:border-signal hover:text-signal"
-                >
-                  Gửi sang Forge <ArrowRight className="h-3.5 w-3.5" />
                 </button>
                 <button
                   type="button"

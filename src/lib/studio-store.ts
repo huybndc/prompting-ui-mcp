@@ -1,7 +1,7 @@
 import "server-only";
 import { measureDensity, type Density } from "../../mcp/density.mjs";
 import { randomUUID } from "node:crypto";
-import { appendFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, open, readFile, readdir, rename, rm, stat, unlink, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 import {
@@ -26,6 +26,7 @@ type Screen = StoredScreen & { density?: Density | null };
 
 export const STUDIO_DIR = process.env.STUDIO_DIR || path.join(process.cwd(), ".studio");
 const INDEX = path.join(STUDIO_DIR, "index.json");
+const INDEX_LOCK = path.join(STUDIO_DIR, "index.lock");
 const PREFS = path.join(STUDIO_DIR, "prefs.json");
 const IMG = path.join(STUDIO_DIR, "img");
 const LOG = path.join(STUDIO_DIR, "log.jsonl");
@@ -90,9 +91,47 @@ export async function logEvent(e: Record<string, unknown>) {
 export const allowedHosts = () =>
   (process.env.STUDIO_ALLOWED_HOSTS || "").split(",").map((h) => h.trim()).filter(Boolean);
 
+const LOCK_TIMEOUT_MS = 15_000;
+const STALE_LOCK_MS = 30_000;
+
+async function acquireFileLock(): Promise<() => Promise<void>> {
+  await mkdir(STUDIO_DIR, { recursive: true });
+  const deadline = Date.now() + LOCK_TIMEOUT_MS;
+  while (true) {
+    try {
+      const fh = await open(INDEX_LOCK, "wx");
+      await fh.writeFile(`${process.pid}\n`).catch(() => undefined);
+      await fh.close();
+      return async () => {
+        await unlink(INDEX_LOCK).catch(() => undefined);
+      };
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException)?.code;
+      if (code !== "EEXIST") throw err;
+      const st = await stat(INDEX_LOCK).catch(() => null);
+      if (st && Date.now() - st.mtimeMs > STALE_LOCK_MS) {
+        await unlink(INDEX_LOCK).catch(() => undefined);
+        continue;
+      }
+      if (Date.now() >= deadline) {
+        throw new Error("Hết thời gian chờ khóa tệp index.json");
+      }
+      await new Promise((r) => setTimeout(r, 10 + Math.floor(Math.random() * 15)));
+    }
+  }
+}
+
 let chain: Promise<unknown> = Promise.resolve();
 function locked<T>(fn: () => Promise<T>): Promise<T> {
-  const next = chain.then(fn, fn);
+  const run = async () => {
+    const release = await acquireFileLock();
+    try {
+      return await fn();
+    } finally {
+      await release();
+    }
+  };
+  const next = chain.then(run, run);
   chain = next.catch(() => undefined);
   return next;
 }
@@ -108,7 +147,7 @@ export async function listScreens(): Promise<Screen[]> {
 
 async function saveIndex(screens: Screen[]) {
   await mkdir(STUDIO_DIR, { recursive: true });
-  const tmp = `${INDEX}.${process.pid}.tmp`;
+  const tmp = `${INDEX}.${process.pid}.${Date.now()}.tmp`;
   await writeFile(tmp, JSON.stringify({ screens }, null, 2));
   await rename(tmp, INDEX);
 }
