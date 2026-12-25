@@ -3,6 +3,7 @@
 // Node strips TS types itself; the hook below only adds ".ts" to extensionless relative imports.
 import { allLayouts as rawLayouts, collapseRules } from "../mcp/layouts.mjs";
 const layouts = rawLayouts.map(({ source: _source, ...rest }) => rest);
+import { behaviorRules } from "../mcp/behavior.mjs";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import path from "node:path";
@@ -67,7 +68,7 @@ const fileFor = specimenFiles();
 const specimens = SPECIMENS.map((s) => ({
   id: s.id, name: s.name, nameVi: s.nameVi, category: s.category, scope: s.scope, layer: s.layer,
   tier: s.tier, devices: s.devices, keywords: s.keywords, spec: s.spec, promptSnippet: s.promptSnippet, description: s.description,
-  collapse: collapseRules[s.id], codePath: fileFor(s.id),
+  collapse: collapseRules[s.id], behavior: behaviorRules[s.id], codePath: fileFor(s.id),
 }));
 const kits = KITS.map((k) => ({
   id: k.id, name: k.name, category: k.category, platform: k.platform, aliases: k.aliases, useWhen: k.useWhen, ...(k.uses ? { uses: k.uses } : {}),
@@ -95,5 +96,7 @@ const body = `${JSON.stringify(catalog, null, 1)}\n`;
 let unchanged = false;
 try { unchanged = readFileSync(out, "utf8") === body; } catch { /* first build */ }
 if (!unchanged) writeFileSync(out, body);
+const unknownRules = Object.keys(behaviorRules).filter((id) => !SPECIMENS.some((s) => s.id === id));
+if (unknownRules.length) throw new Error(`behavior.mjs: không có mẫu ${unknownRules.join(", ")}`);
 const missing = specimens.filter((s) => !s.codePath).map((s) => s.id);
 console.log(`mcp/catalog.json ${unchanged ? "không đổi" : "đã ghi"}: ${JSON.stringify(catalog.meta.counts)}${missing.length ? `; codePath trống: ${missing.join(", ")}` : ""}`);

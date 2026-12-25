@@ -16,6 +16,14 @@ export interface UiResource {
   install?: string;
   /** Exact component / category names, for precise prompts. */
   vocabulary: string[];
+  /** Repo-relative code to import, when the resource ships with Prompting. */
+  codePath?: string;
+  /** Repo-relative picture of finished work to compare against. */
+  exampleImage?: string;
+  /** Repo-relative code of one finished piece, runnable. */
+  exampleCode?: string;
+  /** How to get a good result, returned whole by ui_get. States goals and techniques, never a layout to copy. */
+  guide?: string[];
 }
 
 export const UI_RESOURCES: UiResource[] = [

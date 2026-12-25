@@ -2,14 +2,14 @@
 // prompting-catalog: stdio MCP that looks up layouts, specimens, App Kits and UI resources (ui_get also answers old template ids).
 // Reads only mcp/catalog.json (built by `npm run catalog`); no HTTP and no TypeScript at runtime,
 // so it works with :3000 off and on a remote host.
-import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { recommend } from "./recommend.mjs";
-import { KINDS, isBroadLayoutQuery, kitWithBase, lessUsedPeer, parseUsageCounts, searchAll } from "./search.mjs";
+import { recommend, reviewWeights } from "./recommend.mjs";
+import { KINDS, isBroadLayoutQuery, isKnownGap, kitWithBase, lessUsedPeer, otherKinds, parseUsageCounts, searchAll, storedMatches } from "./search.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CATALOG = JSON.parse(readFileSync(path.join(HERE, "catalog.json"), "utf8"));
@@ -17,6 +17,7 @@ const CATALOG = JSON.parse(readFileSync(path.join(HERE, "catalog.json"), "utf8")
 const STUDIO_DIR = process.env.STUDIO_DIR || path.join(HERE, "..", ".studio");
 const AGENT = process.env.STUDIO_AGENT_NAME || "agent";
 const HINT = "Đọc codePath để chép cách làm; dán promptSnippet vào spec.";
+const BEHAVIOR_HINT = "Có mục behavior: chép nguyên các câu đó vào spec và làm đủ, kể cả khi mã mẫu ở codePath chưa làm.";
 const GU_HINT = "Chép 5 dòng 'Hợp đồng gu' trong brief vào spec trước khi dựng. Ghép thêm specimen (taste.mix) thì gu giữ màu, chữ, bố cục và luật cứng; specimen chỉ góp đúng phần ghi ở gives, không mang màu riêng vào. Phá luật cứng thì nói lý do trong báo cáo.";
 
 let usageCache = { at: 0, counts: new Map() };
@@ -30,6 +31,15 @@ function getUsageCounts() {
     usageCache = { at: now, counts: new Map() };
   }
   return usageCache.counts;
+}
+
+let reviewCache = { at: 0, weights: new Map() };
+/** Reviews change a few times a day, so a minute-old answer is fine. A broken store must not break search. */
+async function getReviewWeights() {
+  if (Date.now() - reviewCache.at >= 60_000) {
+    reviewCache = { at: Date.now(), weights: await reviewWeights(CATALOG).catch(() => new Map()) };
+  }
+  return reviewCache.weights;
 }
 
 function log(entry) {
@@ -78,6 +88,14 @@ function line(kind, item, hint = "") {
   return `${item.id} | ${item.name} | ${third} | ${kind}`;
 }
 
+/** Paths an agent can open from any folder. A file this copy does not ship is dropped, so nobody is sent to a missing one. */
+function localFiles(resource) {
+  return Object.fromEntries(["codePath", "exampleImage", "exampleCode"].filter((key) => resource[key]).map((key) => {
+    const file = path.resolve(HERE, "..", resource[key]);
+    return [key, existsSync(file) ? file : undefined];
+  }));
+}
+
 const server = new McpServer(
   { name: "prompting-catalog", version: "1.1.0" },
   {
@@ -98,13 +116,15 @@ server.registerTool(
       explore: z.boolean().optional().describe("Bỏ trống để gợi ý một mẫu cùng thao tác ở vị trí 2. true ưu tiên mẫu ít mở, giữ tìm đích danh. false giữ hạng gốc."),
     },
   },
-  logged("ui_search", "query", ({ query, kind, limit = 8, explore }) => {
+  logged("ui_search", "query", async ({ query, kind, limit = 8, explore }) => {
     const usageCounts = explore === false ? undefined : getUsageCounts();
     const hint = isBroadLayoutQuery(query) ? " - Hãy thêm tên màn, ví dụ 'chat gọn' hoặc 'dashboard tối giản'" : "";
-    const results = searchAll(query, CATALOG, { kind, limit, explore, usageCounts });
+    const results = searchAll(query, CATALOG, { kind, limit, explore, usageCounts, reviewWeights: await getReviewWeights() });
     const lines = results.map(({ kind, item, action }, i) =>
       line(kind, item, action ? ` - ${action} (ít mở)` : i === 0 && kind === "layout" ? hint : ""));
-    const res = ok(lines.length ? lines.join("\n") : `Không thấy mục nào khớp "${query}". Thử lại một lần bằng từ hẹp hơn (tiếng Việt hoặc tiếng Anh) hoặc bỏ kind; vẫn không có thì nói rõ là không có mẫu, đừng trình bày như mẫu có thật.`);
+    const stored = lines.length ? [] : storedMatches(query, CATALOG).slice(0, 3);
+    const others = lines.length ? [] : otherKinds(query, CATALOG, kind);
+    const res = ok(lines.length ? lines.join("\n") : others.length ? `Không có ${kind} cho "${query}", nhưng loại khác có:\n${others.map((r) => line(r.kind, r.item)).join("\n")}` : stored.length ? `Không có mẫu chính nào cho "${query}". Gần nhất trong kho lưu (ít trau chuốt hơn, ui_get vẫn mở được): ${stored.map((x) => `${x.id} (${x.name})`).join(", ")}.` : isKnownGap(query) ? `Catalog không có mẫu cho "${query}". Tìm từ khác cũng không ra; tự làm và ghi rõ là không dùng mẫu.` : `Không thấy mục nào khớp "${query}". Thử lại một lần bằng từ hẹp hơn (tiếng Việt hoặc tiếng Anh) hoặc bỏ kind; vẫn không có thì nói rõ là không có mẫu, đừng trình bày như mẫu có thật.`);
     return { ...res, _count: results.length };
   }),
 );
@@ -124,7 +144,7 @@ server.registerTool(
     if (specimen) {
       const peer = lessUsedPeer(specimen, CATALOG, getUsageCounts());
       const peerNote = peer ? `\n${peer.action}? Thử ${peer.item.id} - ${peer.item.nameVi}.` : "";
-      return ok(`${json({ kind: "specimen", ...specimen })}\n\n${HINT}${peerNote}`);
+      return ok(`${json({ kind: "specimen", ...specimen })}\n\n${HINT}${specimen.behavior ? ` ${BEHAVIOR_HINT}` : ""}${peerNote}`);
     }
     const kit = CATALOG.kits.find((k) => k.id === id);
     if (kit) {
@@ -134,7 +154,7 @@ server.registerTool(
     const template = CATALOG.templates.find((t) => t.id === id);
     if (template) return ok(template.taste ? `${json({ kind: "gu", ...template })}\n\n${GU_HINT}` : json({ kind: "template", ...template }));
     const resource = CATALOG.uiResources.find((r) => r.id === id);
-    if (resource) return ok(json({ kind: "resource", ...resource }));
+    if (resource) return ok(json({ kind: "resource", ...resource, ...localFiles(resource) }));
     return fail(`Không có mẫu id ${id}. Gọi ui_search trước.`);
   }),
 );

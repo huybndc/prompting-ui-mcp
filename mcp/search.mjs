@@ -371,12 +371,83 @@ function partialNameMatches(query, catalog, kind) {
   return out;
 }
 
+/**
+ * Real searches that came back empty in the log (tests/search-misses.test.ts holds them all). Used only after
+ * every ranking missed, except `always` rows, where the words used to match something with another job.
+ * An empty list means the catalog has no such pattern and ui_search says so instead of asking for another word.
+ */
+const INTENTS = [
+  [["keyboard", "keyboard shortcuts", "phim tat"], ["command-palette"]],
+  [["autocomplete", "suggestion input", "goi y khi go"], ["multi-select-combobox", "command-palette"]],
+  [["button feedback", "phan hoi khi bam"], ["tactile-press", "loading-button-morph"]],
+  [["passcode", "lock screen"], ["otp-input"]],
+  [["remember me", "ghi nho dang nhap"], ["checkbox-draw", "base-web"]],
+  [["paste import", "import preview"], ["file-dropzone", "files"]],
+  [["nut noi", "so do khai niem"], ["mind-map"]],
+  [["interactive tutorial", "huong dan tung buoc"], ["coachmark-tour", "step-wizard"]],
+  [["prompt box"], ["layout-task", "chat"]],
+  [["thanh tien do"], ["progress-bar", "status-pulse"]],
+  [["quota", "han muc"], ["progress-bar", "progress-ring"]],
+  [["cuoc tro chuyen song song", "deck columns"], ["split-pane", "grouped-board"]],
+  [["truoc chuyen di"], ["travel", "tasks"]],
+  [["subtle pattern"], ["noise-grain", "flickering-grid"]],
+  [["options", "tuy chon"], ["dropdown-menu", "radio-bounce"]],
+  [["thinking", "typing", "ai dang nghi"], ["typewriter-stream", "status-pulse"]],
+  [["unread", "digest", "chua doc"], ["mail", "layout-kit-mail", "base-web"]],
+  [["library", "thu vien bai hoc"], ["study", "layout-kit-study"]],
+  [["premium", "gu phong cach"], ["braun-silver", "notion", "vscode-desk"]],
+  [["settings", "cai dat"], ["layout-kit-base-web", "layout-kit-base-phone"]],
+  [["hero", "gioi thieu"], ["layout-kit-landing", "layout-kit-landing-saas"]],
+  [["qr", "ma qr"], []], [["bang mau", "swatch", "color semantic"], []],
+  [["logo", "wordmark"], []], [["image overlay", "image focal"], []], [["callout"], []],
+  [["touch", "responsive", "breakpoint", "high contrast", "typography", "underline"], []],
+  [["ime composition", "composition"], []], [["contact"], []], [["dynamic island"], []],
+];
+const ALWAYS = [[["badge", "status badge", "badge status pill", "status pill"], ["status-pulse", "autosave-indicator"]]];
+
+const intentIds = (query, table, whole) => {
+  const q = layoutWords(query);
+  return table.find(([phrases]) => phrases.some((p) => (whole ? q === p : containsWord(q, p))))?.[1];
+};
+/** The catalog is known not to have this, so another search will not help. */
+export const isKnownGap = (query) => intentIds(query, INTENTS)?.length === 0;
+
+function byIds(ids, catalog, kind) {
+  const all = KINDS.flatMap((k) => searchable(k, catalog).map((item) => ({ kind: k, item })));
+  return (ids ?? []).flatMap((id, i) => all.filter((e) => e.item.id === id && (!kind || kind === e.kind)).map((e) => ({ ...e, score: ids.length - i })));
+}
+
+/** A screen search with kind "layout" missed by name: use the layout of the kit that has that screen. */
+function layoutsOfKits(query, catalog) {
+  return scoreKits(query, catalog.kits ?? []).flatMap(({ item, score }) =>
+    (catalog.layouts ?? []).filter((l) => l.id === `layout-kit-${item.id}`).map((l) => ({ kind: "layout", item: l, score })));
+}
+
+// Styles kept out of the ranking because they have no full contract yet.
+const STORED = [[["editorial", "tap chi"], ["cosmos"]]];
+/** Archived specimens and thin styles never rank, but a miss may name the closest one: ui_get still opens it. */
+export function storedMatches(query, catalog) {
+  const words = layoutWords(query).split(" ").filter((w) => w.length >= 4);
+  const styles = (catalog.templates ?? []).filter((t) => intentIds(query, STORED)?.includes(t.id));
+  return [...styles, ...(catalog.specimens ?? []).filter((s) => s.tier === "archive" && words.length > 0 &&
+    words.every((w) => layoutWords(`${s.id} ${s.name}`).split(" ").some((n) => n === w || (w.length >= 5 && n.startsWith(w)))))];
+}
+
+// User's own approvals and change requests per id. Enough to settle near ties, never enough to beat an exact name.
+const REVIEW_CAP = 3;
+const reviewBoost = (id, weights) => Math.max(-REVIEW_CAP, Math.min(REVIEW_CAP, weights?.get(id) ?? 0));
+
 /** Rank before limiting so moving a peer never duplicates it or evicts #1 in auto mode. */
-export function searchAll(query, catalog, { kind, limit = 8, explore, usageCounts } = {}) {
+export function searchAll(query, catalog, { kind, limit = 8, explore, usageCounts, reviewWeights } = {}) {
   const kinds = kind ? [kind] : KINDS;
   let rows = kinds.flatMap(k => scoreKind(k, query, catalog).map(x => ({ kind: k, ...x })));
   if (!rows.length) rows = longQueryMatches(query, catalog, kind);
   if (!rows.length) rows = partialNameMatches(query, catalog, kind);
+  const always = byIds(intentIds(query, ALWAYS, true), catalog, kind);
+  if (always.length) rows = always;
+  if (!rows.length) rows = byIds(intentIds(query, INTENTS), catalog, kind);
+  if (!rows.length && kind === "layout" && !isKnownGap(query)) rows = layoutsOfKits(query, catalog);
+  if (reviewWeights?.size) rows = rows.map((r) => ({ ...r, score: r.score + reviewBoost(r.item.id, reviewWeights) }));
   rows.sort((a, b) => b.score - a.score);
   if (explore === true) {
     const q = normalize(query);
@@ -392,6 +463,10 @@ export function searchAll(query, catalog, { kind, limit = 8, explore, usageCount
   }
   return rows.slice(0, limit).map(({ exactAlias, ...row }) => row);
 }
+
+/** The asked kind has nothing: what the other kinds have, so the agent does not read "empty" as "the catalog has none". */
+export const otherKinds = (query, catalog, kind) =>
+  kind && !isKnownGap(query) ? searchAll(query, catalog, { limit: 3, explore: false }).filter((r) => r.kind !== kind) : [];
 
 /**
  * A kit as ui_kit returns it: its own screens, then the screens of each base kit in `uses`

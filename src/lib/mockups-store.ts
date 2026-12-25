@@ -37,6 +37,7 @@ import {
 import { replyVariants, type ReplyChoice, type ReplyReason } from "./mockup-reply";
 import { indexDoc, matchesDoc } from "./mockup-doc-index";
 import { logEvent } from "./studio-store";
+import { idsForFile, parseDeclaration } from "../../mcp/patterns.mjs";
 
 export function getUiLabDir(override?: string): string {
   return override || process.env.UI_LAB_DIR || path.join(homedir(), "Desktop", "UI Lab");
@@ -700,6 +701,18 @@ export function logMockupReply(
 }
 
 /**
+ * What User judged, copied into the review itself. Folders move to Completed or get deleted, and the task id is a
+ * hash of the path, so a link worked out later is lost: all 36 reviews before 25/12/2026 had lost their folder.
+ */
+async function reviewEvidence(task: MockupTask | undefined, fileName: string, wholeTask: boolean) {
+  if (!task) return {};
+  const folder = task.group ? `${task.group}/${task.name}` : task.name;
+  const notes = matchDocsForTask(task.name, await loadMockupDocs());
+  const specimenIds = [...new Set(notes.flatMap((n) => idsForFile(parseDeclaration(n.content), fileName, { wholeTask })))];
+  return { folder, ...(specimenIds.length ? { specimenIds } : {}) };
+}
+
+/**
  * Add or remove the `_Selected-` prefix in the same directory.
  * Unless selecting a single variant, approving an `.html` adds `_Selected-` to every mockup file in the folder
  * (skipping files that already have the prefix) and logs each renamed file to `.studio/log.jsonl`.
@@ -863,6 +876,8 @@ export async function renameMockupFileApproval(opts: {
       ? `duyệt ${ref.file.code} (cả thư mục, ${completed.length} file)`
       : `${opts.approve ? "duyệt" : "bỏ duyệt"} ${ref.file.code}`;
 
+  // The clicked file names the version; approving an HTML renames the whole folder but still picks that one.
+  const evidence = await reviewEvidence(scan.taskMap.get(ref.taskId), rawName, false);
   await mutateReviewsStore((store) => {
     const cur: MockupTaskReviewState = store.tasks[ref.taskId] ?? { requests: [], answers: {}, log: [] };
     if (opts.approve) {
@@ -876,6 +891,7 @@ export async function renameMockupFileApproval(opts: {
       what,
       at: nowIso,
       text: "",
+      ...evidence,
     };
     cur.log = [entry, ...cur.log].slice(0, 60);
     store.tasks[ref.taskId] = cur;
@@ -946,6 +962,7 @@ export async function addMockupChangeRequest(opts: {
     at: nowIso,
   };
 
+  const evidence = await reviewEvidence(task, targetFile?.name ?? "", !targetFile);
   await mutateReviewsStore((store) => {
     const cur: MockupTaskReviewState = store.tasks[opts.taskId] ?? { requests: [], answers: {}, log: [] };
     cur.requests = [reqItem, ...cur.requests].slice(0, 40);
@@ -959,6 +976,7 @@ export async function addMockupChangeRequest(opts: {
         what,
         at: nowIso,
         text: cleanText,
+        ...evidence,
       },
       ...cur.log,
     ].slice(0, 60);

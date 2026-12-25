@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
 import { compactCoverage, compactQueue, compactScreens } from "./compact.mjs";
+import { marksFindings } from "./marks-check.mjs";
 import { phoneFindings } from "./phone-check.mjs";
 import { detectWithDensity } from "./density-check.mjs";
 import { IMPECCABLE_VERSION, checkTargetUrl, findBrowser, findImpeccableCli, runDetect, analyzeFindings } from "./design-check.mjs";
@@ -423,10 +424,10 @@ server.registerTool(
     }
     try {
       const first = firstScan(url, app, scope);
-      const { rows, layout, phone } = await detectWithDensity(runDetect({ cli, browser, url: target.url, scope }), {
+      const { rows, layout, phone, marks } = await detectWithDensity(runDetect({ cli, browser, url: target.url, scope }), {
         url: target.url, app, capturedId, compareUrl: compare?.url, screenId, dir: STUDIO_DIR, browser, allowed,
       });
-      const mobile = phone ? phoneFindings(phone, scope) : [];
+      const mobile = phone ? [...phoneFindings(phone, scope), ...marksFindings(marks, scope)] : [];
       const { summary, findings, ignored } = analyzeFindings([...rows, ...mobile], {
         url: target.url, limit, app, firstScan: await first, measured: layout.measured,
       });

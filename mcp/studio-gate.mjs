@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { analyzeFindings, checkTargetUrl, findBrowser, findImpeccableCli, IMPECCABLE_VERSION, runDetect } from "./design-check.mjs";
 import { detectWithDensity } from "./density-check.mjs";
+import { marksFindings } from "./marks-check.mjs";
 import { phoneFindings } from "./phone-check.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -111,10 +112,10 @@ async function runCli(argv) {
       httpErrors.push({ url, status: 0, error: err instanceof Error ? err.message : String(err) });
       continue;
     }
-    const { rows, layout, phone } = await detectWithDensity(runDetect({ cli, browser, url, scope: opts.scope }), {
+    const { rows, layout, phone, marks } = await detectWithDensity(runDetect({ cli, browser, url, scope: opts.scope }), {
       url, app: opts.app, dir: STUDIO_DIR, browser, allowed,
     });
-    const mobile = phone ? phoneFindings(phone, opts.scope) : [];
+    const mobile = phone ? [...phoneFindings(phone, opts.scope), ...marksFindings(marks, opts.scope)] : [];
     const analysis = analyzeFindings([...rows, ...mobile], {
       url, app: opts.app, limit: opts.limit, firstScan: true, measured: layout.measured,
     });

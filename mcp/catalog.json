@@ -1218,8 +1218,13 @@
     "gesture"
    ],
    "spec": "drag=\"x\" · rotate = x / 12 · dismiss if |offset| > 100 or |velocity| > 500",
-   "promptSnippet": "Build a swipe card stack: top card drags on x, rotates with offset, flies off past 100px or a fast flick, next card springs up.",
+   "promptSnippet": "Build a swipe card stack: top card drags on x, rotates with offset, flies off past 100px or a fast flick, next card springs up. Lock to one axis so scrolling never triggers it, and spring back when the drag is cancelled.",
    "description": "Kéo thẻ trên cùng sang trái/phải — thẻ nghiêng theo tay và bay đi, thẻ bên dưới nảy lên thay thế.",
+   "behavior": [
+    "Decide on release from where the finger is at that moment (offset plus current velocity), never from the farthest point it reached. Below the threshold, or when the drag is cancelled (pointercancel), spring back and change nothing. Lock to one axis after a few pixels so scrolling never triggers it.",
+    "Give every gesture a visible or focusable control that does the same thing with a tap or a key.",
+    "With prefers-reduced-motion, reach the end state at once or with a short fade, without sliding across the screen."
+   ],
    "codePath": "src/components/specimens/motion.tsx"
   },
   {
@@ -1613,6 +1618,11 @@
    "spec": "role=radiogroup · thumb layoutId spring stiffness: 500, damping: 35",
    "promptSnippet": "Use an iOS-style segmented control with a sliding thumb (`layoutId`, spring 500/35) behind the active segment.",
    "description": "Nhóm lựa chọn liền khối kiểu iOS, nền trắng trượt mượt sang lựa chọn mới.",
+   "behavior": [
+    "Build it as one radio group: one Tab stop, arrow keys move the choice and apply it at once.",
+    "Remember the scroll position of every view and restore it when the person comes back to that view.",
+    "The last choice wins: move the selection at once, and ignore a slower answer that belongs to an earlier choice."
+   ],
    "codePath": "src/components/specimens/controls.tsx"
   },
   {
@@ -1797,7 +1807,7 @@
     "2fa"
    ],
    "spec": "6 cells · auto-advance · Backspace goes back · paste fills all",
-   "promptSnippet": "Build an OTP input: 6 cells, auto-advance on type, Backspace moves back, paste fills all, success state when complete.",
+   "promptSnippet": "Build an OTP input: 6 cells, auto-advance on type, Backspace on an empty cell clears the previous one, pasting a full code fills all cells from any cell, normalize full-width digits (NFKC), success state when complete.",
    "description": "Sáu ô số riêng biệt, gõ xong tự nhảy ô kế, dán mã thì điền hết, đủ số thì báo thành công.",
    "codePath": "src/components/specimens/inputs.tsx"
   },
@@ -1823,7 +1833,7 @@
     "chips"
    ],
    "spec": "Enter/comma creates chip · Backspace removes last · chip pop spring",
-   "promptSnippet": "Use a tag input: Enter or comma turns text into a chip (spring pop-in), × or Backspace removes chips with a shrink-out.",
+   "promptSnippet": "Use a tag input: Enter or comma turns text into a chip (spring pop-in), × or Backspace removes chips with a shrink-out. Ignore Enter while an input method is composing (isComposing or keyCode 229).",
    "description": "Gõ rồi Enter để biến chữ thành thẻ; thẻ nảy vào, bấm × hoặc Backspace để xoá.",
    "codePath": "src/components/specimens/inputs.tsx"
   },
@@ -1849,8 +1859,13 @@
     "rename"
    ],
    "spec": "text ↔ input crossfade · Enter saves · Esc cancels · auto-select",
-   "promptSnippet": "Make the title inline-editable: click swaps text for an auto-selected input; Enter saves, Esc or blur-cancel restores.",
+   "promptSnippet": "Make the title inline-editable: click swaps text for an auto-selected input; Enter saves, Esc or blur-cancel restores. Ignore Enter while an input method is composing (isComposing or keyCode 229).",
    "description": "Chữ thường trở thành ô nhập khi bấm vào; Enter lưu, Esc huỷ, không cần mở form riêng.",
+   "behavior": [
+    "Esc restores the old text. An empty value is not saved: keep the field open and say why.",
+    "If saving fails, keep the field open with what was typed and put the reason beside it.",
+    "After saving or cancelling, focus returns to the item that was edited, not to the top of the page."
+   ],
    "codePath": "src/components/specimens/inputs.tsx"
   },
   {
@@ -1952,7 +1967,7 @@
     "select"
    ],
    "spec": "role=combobox · filter-as-you-type · selected chips · ↑↓ Enter",
-   "promptSnippet": "Use a multi-select combobox: type to filter, click/Enter toggles options, selections render as removable chips.",
+   "promptSnippet": "Use a multi-select combobox: type to filter, click/Enter toggles options, selections render as removable chips. Ignore Enter while an input method is composing (isComposing or keyCode 229).",
    "description": "Gõ để lọc danh sách, bấm để chọn nhiều mục — mục đã chọn hiện thành chip phía trên.",
    "codePath": "src/components/specimens/inputs.tsx"
   },
@@ -1980,6 +1995,11 @@
    "spec": "drag thumb · value bubble scales in while dragging · step snapping",
    "promptSnippet": "Add a range slider whose value tooltip springs in above the thumb while dragging and hides on release.",
    "description": "Kéo núm trượt thì bong bóng hiển thị giá trị bật lên phía trên, thả tay thì thu lại.",
+   "behavior": [
+    "Keep the grabbed point under the finger with no easing during the drag. Save the new value on release; if the drag is cancelled (pointercancel) or Esc is pressed, restore the value from before the drag.",
+    "Give every gesture a visible or focusable control that does the same thing with a tap or a key.",
+    "With prefers-reduced-motion, reach the end state at once or with a short fade, without sliding across the screen."
+   ],
    "codePath": "src/components/specimens/inputs.tsx"
   },
   {
@@ -2006,6 +2026,11 @@
    "spec": "dragenter → border signal + scale 1.02 · progress bar per file",
    "promptSnippet": "Highlight the dropzone on dragenter (accent border, slight scale), then show per-file upload progress after drop.",
    "description": "Kéo file vào thì khung sáng viền, phồng nhẹ; thả ra hiện thanh tải lên cho từng file.",
+   "behavior": [
+    "Each file has its own state: waiting, progress, done or failed. A failed file has its own retry and never stops the others.",
+    "Name every file that was refused and why, and still accept the good files from the same pick.",
+    "Cancel really stops that upload. Clear the file input after every pick so the same file can be picked again."
+   ],
    "codePath": "src/components/specimens/inputs.tsx"
   },
   {
@@ -2033,6 +2058,11 @@
    "spec": "debounce 800ms → Saving… → Saved ✓ · relative time",
    "promptSnippet": "Autosave edits after 800ms of inactivity and show a status pill that crossfades Saving… → Saved ✓.",
    "description": "Ngừng gõ một chút thì hiện 'Đang lưu…' rồi chuyển 'Đã lưu ✓' — người dùng yên tâm không mất dữ liệu.",
+   "behavior": [
+    "Say saved only when the newest text has reached the server. Text typed while a save is running is saved right after it, and the status stays unsaved until then.",
+    "When a save fails, keep the text, say it is not saved, and offer a retry; never show an old saved mark.",
+    "Do not save while an input method is composing; wait for compositionend."
+   ],
    "codePath": "src/components/specimens/inputs.tsx"
   },
   {
@@ -2084,6 +2114,11 @@
    "spec": "drag=\"y\" · dismiss if offset > 120px or velocity > 500 · spring damping: 30",
    "promptSnippet": "Implement a Vaul-style bottom sheet: slides up from the bottom, draggable on y, dismisses when dragged >120px or flicked.",
    "description": "Tấm nội dung trượt lên từ cạnh dưới, có thể kéo xuống để đóng (kiểu Vaul / iOS).",
+   "behavior": [
+    "Decide on release from where the finger is at that moment (offset plus current velocity), never from the farthest point it reached. Below the threshold, or when the drag is cancelled (pointercancel), spring back and change nothing. Lock to one axis after a few pixels so scrolling never triggers it.",
+    "On open, move focus inside. Esc closes. On close, return focus to the control that opened it.",
+    "With prefers-reduced-motion, reach the end state at once or with a short fade, without sliding across the screen."
+   ],
    "codePath": "src/components/specimens/overlays.tsx"
   },
   {
@@ -2187,7 +2222,7 @@
     "search"
    ],
    "spec": "⌘K / Ctrl+K to open · fuzzy filter · ↑↓ to navigate · Enter to run",
-   "promptSnippet": "Add a command palette opened with ⌘K / Ctrl+K: filter-as-you-type, ↑/↓ to move, Enter to execute, Esc to close.",
+   "promptSnippet": "Add a command palette opened with ⌘K / Ctrl+K: filter-as-you-type, ↑/↓ to move, Enter to execute, Esc to close. Ignore Enter while an input method is composing (isComposing or keyCode 229).",
    "description": "Hộp tìm kiếm lệnh mở bằng ⌘K, lọc theo từ khoá và điều hướng bằng bàn phím.",
    "codePath": "src/components/specimens/overlays.tsx"
   },
@@ -2444,13 +2479,18 @@
     "faq",
     "disclosure"
    ],
-   "spec": "height: 0 → auto · opacity · chevron rotate 180° · one open at a time",
-   "promptSnippet": "Use an accordion that animates height 0 → auto smoothly, rotates the chevron 180°, and keeps one section open at a time.",
-   "description": "Bấm tiêu đề thì nội dung xổ xuống với chiều cao mượt, mũi tên xoay; mục khác tự thu lại.",
+   "spec": "height: 0 → auto · opacity · chevron rotate 180° · several may stay open",
+   "promptSnippet": "Use an accordion that animates height 0 → auto smoothly and rotates the chevron 180°; closed headers keep a summary or error visible.",
+   "description": "Bấm tiêu đề thì nội dung xổ xuống với chiều cao mượt, mũi tên xoay; tiêu đề đóng vẫn cho thấy tóm tắt hay lỗi bên trong.",
    "collapse": {
     "when": "Gập phần giải thích dài khi người dùng chỉ cần đọc tiêu đề để chọn mục.",
     "keepVisible": "Giữ tiêu đề, nút mở và trạng thái từng mục bên ngoài. Mở mục có lỗi và đặt lỗi cạnh ô cần sửa."
    },
+   "behavior": [
+    "A closed header still tells what matters inside: a short summary, a count, or the error text itself. Start with the section that needs action open.",
+    "Opening or closing a section never moves the header that was just tapped; correct the scroll if content above it changes height. Leave other sections open unless one choice replaces another.",
+    "Each header is a button with aria-expanded. Content of a closed section cannot be reached with Tab (hidden or inert)."
+   ],
    "codePath": "src/components/specimens/navigation.tsx"
   },
   {
@@ -2554,6 +2594,11 @@
    "spec": "connector fill scaleX · completed steps → ✓ · content slides by direction",
    "promptSnippet": "Use a step wizard: connector line fills as steps complete, done steps show ✓, content slides left/right by direction.",
    "description": "Biểu mẫu nhiều bước, thanh nối đầy dần khi qua bước, bước xong hiện ✓, nội dung trượt theo hướng.",
+   "behavior": [
+    "Going back, or to a finished step, keeps every answer. Finished steps can be tapped; steps not reached yet cannot.",
+    "Check a step when the person leaves it: stay on the step, write the problem beside the field and move focus to the first one.",
+    "The last button sends once however often it is tapped. If sending fails, keep all answers and let the person send again."
+   ],
    "codePath": "src/components/specimens/navigation.tsx"
   },
   {
@@ -2887,6 +2932,11 @@
    "spec": "drag y (elastic) · threshold 70px · spinner rotates with pull · refresh 1s",
    "promptSnippet": "Add pull-to-refresh: elastic pull on y, the spinner rotates with distance, release past 70px triggers a refresh.",
    "description": "Kéo danh sách xuống, biểu tượng xoay theo lực kéo; qua ngưỡng thì thả ra để tải dữ liệu mới.",
+   "behavior": [
+    "Decide on release from where the finger is at that moment (offset plus current velocity), never from the farthest point it reached. Below the threshold, or when the drag is cancelled (pointercancel), spring back and change nothing. Lock to one axis after a few pixels so scrolling never triggers it.",
+    "Run the action once per gesture: ignore new triggers while it is running, and always return to rest when it ends, including on failure.",
+    "With prefers-reduced-motion, reach the end state at once or with a short fade, without sliding across the screen."
+   ],
    "codePath": "src/components/specimens/states.tsx"
   },
   {
@@ -2914,6 +2964,11 @@
    "spec": "tokens appended every ~30ms · blinking caret ▍ · stop button",
    "promptSnippet": "Stream the response token-by-token (~30ms) with a blinking block caret at the end, like ChatGPT; allow Stop.",
    "description": "Câu trả lời hiện ra từng chữ như AI đang gõ, kèm con trỏ nhấp nháy ở cuối.",
+   "behavior": [
+    "The moment the request is sent, say in words what is happening (for example \"Reading 3 files\") and change the words as the work moves on. When it takes longer than a few seconds, show the elapsed seconds.",
+    "Stop, or a connection that breaks, keeps the text already received, marks the answer as unfinished, and offers one tap to continue or ask again.",
+    "Follow new text only while the reader is at the bottom. The first upward touch move or wheel turn stops the following at once, before the next piece of text arrives; do not judge by scroll position alone, because fast text pulls it back. Show a button back to the newest text."
+   ],
    "codePath": "src/components/specimens/states.tsx"
   },
   {
@@ -4525,8 +4580,13 @@
     "list"
    ],
    "spec": "drag=\"x\" · reveal red action · dismiss past −120px · height collapse",
-   "promptSnippet": "Add swipe-to-delete on list rows: drag left reveals a red action, past −120px the row flies out and the list collapses smoothly.",
+   "promptSnippet": "Add swipe-to-delete on list rows: drag left reveals a red action, past −120px the row flies out and the list collapses smoothly. Lock to one axis so scrolling never triggers it, and spring back when the drag is cancelled.",
    "description": "Vuốt một dòng sang trái để lộ nền đỏ; vuốt đủ xa thì dòng bay đi và danh sách khép lại.",
+   "behavior": [
+    "Decide on release from where the finger is at that moment (offset plus current velocity), never from the farthest point it reached. Below the threshold, or when the drag is cancelled (pointercancel), spring back and change nothing. Lock to one axis after a few pixels so scrolling never triggers it.",
+    "Give every gesture a visible or focusable control that does the same thing with a tap or a key.",
+    "With prefers-reduced-motion, reach the end state at once or with a short fade, without sliding across the screen."
+   ],
    "codePath": "src/components/specimens/data.tsx"
   },
   {
@@ -4554,6 +4614,11 @@
    "spec": "Reorder.Group axis=\"y\" · lifted item scale 1.03 + shadow · others shift with layout",
    "promptSnippet": "Make the list drag-to-reorder (Framer Motion `Reorder`): lifted item scales 1.03 with shadow, siblings shift via layout.",
    "description": "Kéo một dòng lên xuống để đổi thứ tự; dòng đang kéo nhấc lên, các dòng khác tự dạt ra.",
+   "behavior": [
+    "Keep the grabbed point under the finger with no easing during the drag. Save the new value on release; if the drag is cancelled (pointercancel) or Esc is pressed, restore the value from before the drag.",
+    "Give every gesture a visible or focusable control that does the same thing with a tap or a key.",
+    "With prefers-reduced-motion, reach the end state at once or with a short fade, without sliding across the screen."
+   ],
    "codePath": "src/components/specimens/data.tsx"
   },
   {
@@ -4635,6 +4700,11 @@
    "spec": "dot + ring scale 1 → 2.4 · opacity 0.6 → 0 · 1.6s loop",
    "promptSnippet": "Indicate live status with a pulse dot: solid dot plus a ring that scales to 2.4× and fades on a 1.6s loop.",
    "description": "Chấm nhỏ có vòng sóng lan ra liên tục báo trạng thái trực tuyến / đang live.",
+   "behavior": [
+    "Only an item that is working right now moves. Finished, waiting and failed items are still, and every state is also written in words. With prefers-reduced-motion nothing loops: a still dot and the word.",
+    "Show when each item last reported. When nothing has arrived for longer than expected, stop the pulse and say the information is old instead of pretending it is live.",
+    "Put items that wait for the person first and say what they are asked to do."
+   ],
    "codePath": "src/components/specimens/data.tsx"
   },
   {
@@ -4687,6 +4757,11 @@
    "spec": "role=tree · chevron rotate 90° · children height auto · indent guides",
    "promptSnippet": "Use a tree view (`role=\"tree\"`) where folders expand with smooth height, chevrons rotate 90°, and indent guides show depth.",
    "description": "Cây thư mục lồng nhau, bấm vào thư mục thì con của nó xổ ra mượt, có đường dẫn hướng thụt lề.",
+   "behavior": [
+    "A collapsed parent shows in words the most urgent status among everything hidden below it, with the count.",
+    "Opening a branch and selecting a row are two separate targets, each at least 44px; opening never changes the selection.",
+    "Right arrow opens the focused branch, Left arrow closes it, Up and Down move between visible rows. Reopening a parent restores the branches that were open inside it."
+   ],
    "codePath": "src/components/specimens/data.tsx"
   },
   {
@@ -4746,6 +4821,11 @@
    "spec": "root + ≤4 branches · radial (corners, leaves in box) ↔ left→right · cubic bezier edges · click branch to collapse",
    "promptSnippet": "Lay out a mind map: one root node, at most 4 branches with leaves, joined by cubic bezier curves. Offer two layouts — radial (branches in the 4 corners, leaves inside each branch box) and left-to-right (root left, branches in one column, leaves fanning right). Clicking a branch collapses its leaves; nodes spring to their new positions and edges morph with them.",
    "description": "Một nút giữa, tối đa 4 nhánh, mỗi nhánh có lá. Đổi giữa toả từ giữa và trái sang phải; bấm nhánh để gập lá, đường cong nối uốn theo.",
+   "behavior": [
+    "A collapsed branch shows how many leaves it hides.",
+    "Opening or closing a branch keeps the tapped node where it is on the screen; the other nodes make room. No two nodes ever overlap, also with everything open and with long names.",
+    "Each branch is a button with aria-expanded that works with Enter."
+   ],
    "codePath": "src/components/specimens/data.tsx"
   },
   {
@@ -4935,6 +5015,11 @@
    "spec": "navigator.onLine · banner slides down · retry with backoff · green 'Back online'",
    "promptSnippet": "Show an offline banner (listen to `online`/`offline`) that slides down, retries with backoff, and flashes ‘Back online’ before hiding.",
    "description": "Mất kết nối thì băng vàng trượt xuống báo đang thử lại; có mạng lại thì chuyển xanh rồi ẩn.",
+   "behavior": [
+    "While offline, accept what the person sends, keep it in the list and mark it as waiting to send. When the connection returns, send each waiting item once, in order, without another tap.",
+    "Wait about a second before showing the banner, so a short drop does not flash it. When the connection is back, say so briefly and leave.",
+    "The banner takes its own space; it never covers the input, the send button or the newest message."
+   ],
    "codePath": "src/components/specimens/system.tsx"
   },
   {

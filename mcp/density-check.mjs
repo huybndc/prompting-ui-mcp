@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { checkTargetUrl } from "./design-check.mjs";
 import { densityReport, measureDensity } from "./density.mjs";
+import { inspectMarks } from "./marks-check.mjs";
 import { inspectPhone, phoneViewport, watchErrors } from "./phone-check.mjs";
 
 // Mốc so mật độ chỉ được chờ thêm 800 ms sau hai lượt quét kỹ thuật.
@@ -67,7 +68,10 @@ async function inspect({ url, compareUrl, capturedId, screenId, dir, app, browse
     if (loaded) {
       const { page, errors } = loaded;
       await page.waitForTimeout(SETTLE_MS);
-      if (checkTargetUrl(page.url(), allowed).ok) state.phone = { ...await page.evaluate(inspectPhone, phone), errors };
+      if (checkTargetUrl(page.url(), allowed).ok) {
+        state.phone = { ...await page.evaluate(inspectPhone, phone), errors };
+        state.marks = await page.evaluate(inspectMarks);
+      }
     }
     state.phoneDone();
     await density;
@@ -93,7 +97,7 @@ export async function detectWithDensity(detect, options) {
     await Promise.race([inspection, new Promise(resolve => {
       timer = setTimeout(resolve, EXTRA_MS);
     })]);
-    return { rows, layout: densityReport(state.current, state.base), phone: state.phone };
+    return { rows, layout: densityReport(state.current, state.base), phone: state.phone, marks: state.marks };
   } finally {
     clearTimeout(timer);
     controller.abort();

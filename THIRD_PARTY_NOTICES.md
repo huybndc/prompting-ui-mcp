@@ -21,7 +21,12 @@ Prompting includes or adapts code from the projects below. Their licences requir
 - Adapted in: `src/lib/appkit-blocks.ts` group "Landing & Điều hướng" (announcement, header with mega menu, mobile menu, logo cloud, FAQ, CTA) and its `ak-` styles in `src/components/studio/appkit/appkit.css`.
 - Copyright (c) Mark Mead.
 
-### MIT License (applies to Magic UI and HyperUI parts)
+## Fragma UI - MIT License
+- Source: https://github.com/minh-kendo25/Fragma-UI
+- Referenced in: IME composition Enter-guard and fullwidth digit notes in `src/data/specimens.ts`, and the single Tab-stop radio-group rule for `segmented-control` in `mcp/behavior.mjs`. Wording is original; no source code was copied.
+- Copyright (c) 2026 Fragma UI contributors.
+
+### MIT License (applies to Magic UI, HyperUI and Fragma UI parts)
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.

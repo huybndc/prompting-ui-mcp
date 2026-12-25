@@ -1,6 +1,6 @@
 {
   "name": "prompting",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Local MCP servers for coding agents to find UI patterns and capture screens for review.",
   "scripts": {

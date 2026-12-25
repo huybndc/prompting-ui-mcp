@@ -1,14 +1,14 @@
 **English** | [Tiếng Việt](README.vi.md)
 
-# Prompting UI MCP (v0.2.0)
+# Prompting UI MCP (v0.3.0)
 
 Prompting gives coding agents two local MCP servers for UI work. An agent can find a pattern, read the implementation, capture the result at different screen sizes, and run automated layout/mobile checks without needing a separate web server.
 
 ![Prompting UI MCP with a segmented chart control, toggle switches and two shader patterns from Catalog](docs/images/01-cover.png)
 
-- **prompting-catalog** searches 37 layouts, 161 specimens, 29 app kits, 15 templates and 12 UI resources in English or Vietnamese. Works offline after installation.[^catalog]
+- **prompting-catalog** searches 37 layouts, 161 specimens, 29 app kits, 15 templates and 12 UI resources in English or Vietnamese, suggests matching kinds when a filtered search is empty, and returns tested `behavior` edge-case rules in `ui_get` for 17 interactive patterns. Works offline after installation.[^catalog]
 - **prompting-studio** captures pages at 3 device sizes, saves versions, tracks flow coverage, and returns screenshots for review. **Runs standalone in-process on Node.js 24** - no Next.js dev server required (automatically uses `PROMPTING_URL` if the `/studio` web viewer is running).
-- **studio_check & CLI gate** scan live pages with Impeccable + phone checks (tap targets, input font size, horizontal overflow, overlap, console errors), rank the **top 3 fixes to address first**, and ship a standalone CLI gate (`mcp/studio-gate.mjs`) for CI or agent acceptance hooks.
+- **studio_check & CLI gate** scan live pages with Impeccable + phone checks (tap targets, input font size, horizontal overflow, overlap, Vietnamese diacritics clipping/collision, console errors), rank the **top 3 fixes to address first**, and ship a standalone CLI gate (`mcp/studio-gate.mjs`) for CI or agent acceptance hooks.
 
 ## Connect Catalog
 
@@ -40,7 +40,7 @@ npm ci
 npx playwright-core install --only-shell chromium
 ```
 
-Add the second stdio server to your MCP client:
+Add the second stdio server to your MCP client (working directory is optional when passing the full path):
 
 - Name - `prompting-studio`
 - Command - `node mcp/studio.mjs`
@@ -69,7 +69,7 @@ node mcp/studio-gate.mjs --url http://127.0.0.1:5173/dashboard --fail-on error
 ## Local data and access
 
 - Keep the API and captured targets on loopback (or explicit `STUDIO_ALLOWED_HOSTS`). Only capture pages you have permission to inspect.
-- The default `.studio` directory holds logs, screenshots and review notes. To move it, set the same `STUDIO_DIR` for both MCP servers and the optional web viewer.
+- The default `.studio` directory inside the repository holds logs, screenshots and review notes regardless of working directory. To move it, set the same `STUDIO_DIR` for both MCP servers and the optional web viewer.
 - See `docs/prompting-features.md` for the full feature and MCP tool inventory.
 
 ## License and credits

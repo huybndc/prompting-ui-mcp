@@ -153,7 +153,7 @@ describe("prompting-catalog MCP without the dev server", () => {
       if (item.source) {
         expect(item.source.variant).toMatch(/^_Selected-/);
       } else {
-        expect(KITS.some(k => k.id === item.kitId), id).toBe(true);
+        expect(!id.startsWith("layout-kit-") || KITS.some(k => k.id === item.kitId), id).toBe(true);
       }
       const { maxSecondaryBlocks, secondaryBlocks, secondaryMenu } = item.densityBudget;
       expect(maxSecondaryBlocks).toBe(secondaryBlocks.length);

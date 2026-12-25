@@ -1,14 +1,14 @@
 [English](README.md) | **Tiếng Việt**
 
-# Prompting UI MCP (v0.2.0)
+# Prompting UI MCP (v0.3.0)
 
 Prompting cung cấp hai máy chủ MCP chạy cục bộ cho coding agent làm giao diện: tra mẫu, đọc mã mẫu, chụp màn hình ở nhiều kích thước và tự chạy bộ kiểm tra bố cục/điện thoại mà không cần dựng sẵn web server.
 
 ![Prompting UI MCP với biểu đồ có nút chọn khoảng thời gian, các công tắc và hai mẫu hiệu ứng nền trong Catalog](docs/images/01-cover.png)
 
-- **prompting-catalog** tìm 37 bố cục, 161 mẫu tương tác, 29 bộ màn hình App Kit, 15 template và 12 tài nguyên UI bằng tiếng Việt hoặc tiếng Anh. Sau khi cài có thể chạy hoàn toàn offline.[^catalog]
+- **prompting-catalog** tìm 37 bố cục, 161 mẫu tương tác, 29 bộ màn hình App Kit, 15 template và 12 tài nguyên UI bằng tiếng Việt hoặc tiếng Anh, gợi ý sang loại khác khi loại đang lọc trống, và trả kèm quy tắc hành vi (`behavior`) đã thử nghiệm cho 17 mẫu tương tác qua `ui_get`. Sau khi cài có thể chạy hoàn toàn offline.[^catalog]
 - **prompting-studio** chụp trang ở 3 kích thước thiết bị, lưu từng phiên bản, kiểm độ phủ luồng và trả ảnh cho agent xem lại. **Chạy độc lập trong tiến trình trên Node.js 24** - không bắt buộc bật server Next.js (tự dùng `PROMPTING_URL` nếu giao diện `/studio` đang chạy).
-- **`studio_check` và cổng kiểm CLI** quét trang bằng Impeccable + kiểm điện thoại (vùng bấm, cỡ chữ ô nhập, tràn ngang, chồng chữ, lỗi console), xếp hạng **3 việc cần sửa trước** theo độ nặng, và kèm cổng kiểm dòng lệnh `mcp/studio-gate.mjs` cho CI hoặc hook nghiệm thu.
+- **`studio_check` và cổng kiểm CLI** quét trang bằng Impeccable + kiểm điện thoại (vùng bấm, cỡ chữ ô nhập, tràn ngang, chồng chữ, dấu tiếng Việt chạm dòng hoặc bị cắt, lỗi console), xếp hạng **3 việc cần sửa trước** theo độ nặng, và kèm cổng kiểm dòng lệnh `mcp/studio-gate.mjs` cho CI hoặc hook nghiệm thu.
 
 ## Kết nối Catalog
 
@@ -40,7 +40,7 @@ npm ci
 npx playwright-core install --only-shell chromium
 ```
 
-Thêm máy chủ stdio thứ hai vào cấu hình MCP:
+Thêm máy chủ stdio thứ hai vào cấu hình MCP (không bắt buộc đặt thư mục làm việc khi dùng đường dẫn đầy đủ):
 
 - Tên - `prompting-studio`
 - Lệnh - `node mcp/studio.mjs`
@@ -69,7 +69,7 @@ node mcp/studio-gate.mjs --url http://127.0.0.1:5173/dashboard --fail-on error
 ## Dữ liệu và quyền truy cập
 
 - Chỉ mở API và chụp các trang trên máy của bạn (hoặc host khai trong `STUDIO_ALLOWED_HOSTS`). Chỉ chụp trang bạn có quyền xem.
-- Mặc định thư mục `.studio` lưu nhật ký, ảnh và nhận xét. Muốn đổi nơi lưu, đặt cùng một giá trị `STUDIO_DIR` cho cả hai máy chủ MCP và giao diện web (nếu bật).
+- Mặc định thư mục `.studio` trong repo lưu nhật ký, ảnh và nhận xét bất kể thư mục làm việc. Muốn đổi nơi lưu, đặt cùng một giá trị `STUDIO_DIR` cho cả hai máy chủ MCP và giao diện web (nếu bật).
 - Xem đầy đủ danh mục tính năng và công cụ MCP tại `docs/prompting-features.md`.
 
 ## Giấy phép và ghi công

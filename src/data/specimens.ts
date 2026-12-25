@@ -201,7 +201,7 @@ const RAW_SPECIMENS: Omit<SpecimenMeta, "tier" | "devices">[] = [
     ipa: "/swaɪp kɑːrd stæk/",
     pronounce: "swipe",
     description: "Kéo thẻ trên cùng sang trái/phải — thẻ nghiêng theo tay và bay đi, thẻ bên dưới nảy lên thay thế.",
-    promptSnippet: "Build a swipe card stack: top card drags on x, rotates with offset, flies off past 100px or a fast flick, next card springs up.",
+    promptSnippet: "Build a swipe card stack: top card drags on x, rotates with offset, flies off past 100px or a fast flick, next card springs up. Lock to one axis so scrolling never triggers it, and spring back when the drag is cancelled.",
   },
   {
     id: "crossfade-swap",
@@ -517,7 +517,7 @@ const RAW_SPECIMENS: Omit<SpecimenMeta, "tier" | "devices">[] = [
     ipa: "/ˌoʊ tiː ˈpiː/",
     pronounce: "code",
     description: "Sáu ô số riêng biệt, gõ xong tự nhảy ô kế, dán mã thì điền hết, đủ số thì báo thành công.",
-    promptSnippet: "Build an OTP input: 6 cells, auto-advance on type, Backspace moves back, paste fills all, success state when complete.",
+    promptSnippet: "Build an OTP input: 6 cells, auto-advance on type, Backspace on an empty cell clears the previous one, pasting a full code fills all cells from any cell, normalize full-width digits (NFKC), success state when complete.",
   },
   {
     id: "tag-input",
@@ -531,7 +531,7 @@ const RAW_SPECIMENS: Omit<SpecimenMeta, "tier" | "devices">[] = [
     ipa: "/tæɡ ˈɪnpʊt/",
     pronounce: "tag",
     description: "Gõ rồi Enter để biến chữ thành thẻ; thẻ nảy vào, bấm × hoặc Backspace để xoá.",
-    promptSnippet: "Use a tag input: Enter or comma turns text into a chip (spring pop-in), × or Backspace removes chips with a shrink-out.",
+    promptSnippet: "Use a tag input: Enter or comma turns text into a chip (spring pop-in), × or Backspace removes chips with a shrink-out. Ignore Enter while an input method is composing (isComposing or keyCode 229).",
   },
   {
     id: "inline-edit",
@@ -545,7 +545,7 @@ const RAW_SPECIMENS: Omit<SpecimenMeta, "tier" | "devices">[] = [
     ipa: "/ˈɪnlaɪn ˈɛdɪt/",
     pronounce: "inline",
     description: "Chữ thường trở thành ô nhập khi bấm vào; Enter lưu, Esc huỷ, không cần mở form riêng.",
-    promptSnippet: "Make the title inline-editable: click swaps text for an auto-selected input; Enter saves, Esc or blur-cancel restores.",
+    promptSnippet: "Make the title inline-editable: click swaps text for an auto-selected input; Enter saves, Esc or blur-cancel restores. Ignore Enter while an input method is composing (isComposing or keyCode 229).",
   },
   {
     id: "password-strength",
@@ -601,7 +601,7 @@ const RAW_SPECIMENS: Omit<SpecimenMeta, "tier" | "devices">[] = [
     ipa: "/ˈkɑːmboʊbɑːks/",
     pronounce: "combobox",
     description: "Gõ để lọc danh sách, bấm để chọn nhiều mục — mục đã chọn hiện thành chip phía trên.",
-    promptSnippet: "Use a multi-select combobox: type to filter, click/Enter toggles options, selections render as removable chips.",
+    promptSnippet: "Use a multi-select combobox: type to filter, click/Enter toggles options, selections render as removable chips. Ignore Enter while an input method is composing (isComposing or keyCode 229).",
   },
   {
     id: "range-slider-tooltip",
@@ -734,7 +734,7 @@ const RAW_SPECIMENS: Omit<SpecimenMeta, "tier" | "devices">[] = [
     ipa: "/kəˈmænd ˈpælət/",
     pronounce: "palette",
     description: "Hộp tìm kiếm lệnh mở bằng ⌘K, lọc theo từ khoá và điều hướng bằng bàn phím.",
-    promptSnippet: "Add a command palette opened with ⌘K / Ctrl+K: filter-as-you-type, ↑/↓ to move, Enter to execute, Esc to close.",
+    promptSnippet: "Add a command palette opened with ⌘K / Ctrl+K: filter-as-you-type, ↑/↓ to move, Enter to execute, Esc to close. Ignore Enter while an input method is composing (isComposing or keyCode 229).",
   },
 
   {
@@ -879,11 +879,11 @@ const RAW_SPECIMENS: Omit<SpecimenMeta, "tier" | "devices">[] = [
     scope: "section",
     layer: "frontend",
     keywords: ["xổ ra", "thu gọn", "câu hỏi thường gặp", "mở rộng", "accordion", "collapse", "faq", "disclosure"],
-    spec: "height: 0 → auto · opacity · chevron rotate 180° · one open at a time",
+    spec: "height: 0 → auto · opacity · chevron rotate 180° · several may stay open",
     ipa: "/əˈkɔːrdiən/",
     pronounce: "accordion",
-    description: "Bấm tiêu đề thì nội dung xổ xuống với chiều cao mượt, mũi tên xoay; mục khác tự thu lại.",
-    promptSnippet: "Use an accordion that animates height 0 → auto smoothly, rotates the chevron 180°, and keeps one section open at a time.",
+    description: "Bấm tiêu đề thì nội dung xổ xuống với chiều cao mượt, mũi tên xoay; tiêu đề đóng vẫn cho thấy tóm tắt hay lỗi bên trong.",
+    promptSnippet: "Use an accordion that animates height 0 → auto smoothly and rotates the chevron 180°; closed headers keep a summary or error visible.",
   },
   {
     id: "breadcrumb-collapse",
@@ -2142,7 +2142,7 @@ const RAW_SPECIMENS: Omit<SpecimenMeta, "tier" | "devices">[] = [
     ipa: "/swaɪp tə dɪˈliːt/",
     pronounce: "swipe",
     description: "Vuốt một dòng sang trái để lộ nền đỏ; vuốt đủ xa thì dòng bay đi và danh sách khép lại.",
-    promptSnippet: "Add swipe-to-delete on list rows: drag left reveals a red action, past −120px the row flies out and the list collapses smoothly.",
+    promptSnippet: "Add swipe-to-delete on list rows: drag left reveals a red action, past −120px the row flies out and the list collapses smoothly. Lock to one axis so scrolling never triggers it, and spring back when the drag is cancelled.",
   },
   {
     id: "reorder-list",

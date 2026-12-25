@@ -68,6 +68,9 @@ export interface MockupLogEntry {
   what: string;
   at: string;
   text: string;
+  /** Folder at review time and the catalog ids its note declared for the judged version (mcp/patterns.mjs). */
+  folder?: string;
+  specimenIds?: string[];
 }
 
 export interface MockupTask {

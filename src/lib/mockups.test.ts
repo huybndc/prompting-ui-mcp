@@ -296,6 +296,29 @@ describe("mockups-store on temporary UI Lab & .studio directories", () => {
     expect(fast.doneTasks).toEqual([]);
   });
 
+  it("keeps the folder and the declared patterns inside the review, so moving the folder loses nothing", async () => {
+    const lab = await makeTempDir("lab-evidence-"), studioDir = await makeTempDir("studio-evidence-"), repo = await makeTempDir("repo-evidence-");
+    const folder = "Menu 1 - Lệnh (25-12)";
+    await mkdir(path.join(lab, "Assistant", folder), { recursive: true });
+    for (const n of ["laptop-03-Bản 1.png", "laptop-04-Bản 2.png"]) await writeFile(path.join(lab, "Assistant", folder, n), "x");
+    await mkdir(path.join(repo, "docs", "mockups"), { recursive: true });
+    await writeFile(path.join(repo, "docs", "mockups", "a.md"), `# ${folder}\nMẫu đã dùng - Bản 1: popover\nMẫu đã dùng - Bản 2: accordion\n`);
+    const old = process.env.MOCKUP_DOC_ROOTS;
+    process.env.MOCKUP_DOC_ROOTS = repo;
+    try {
+      const opts = { uiLabDir: lab, studioDir }, actor = { who: "User", via: "loopback" as const };
+      const task = (await scanUiLab(opts)).openTasks[0];
+      const file = task.files.find((f) => f.name.includes("Bản 2"))!;
+      expect((await renameMockupFileApproval({ ...opts, fileId: file.id, approve: true, expectedName: file.name, actor })).ok).toBe(true);
+      await addMockupChangeRequest({ ...opts, taskId: task.id, scope: "task", text: "gọn hơn", actor });
+      const log = JSON.parse(await readFile(path.join(studioDir, "reviews.json"), "utf8")).tasks[task.id].log;
+      expect(log[1]).toMatchObject({ what: "duyệt laptop-04", folder: `Assistant/${folder}`, specimenIds: ["accordion"] });
+      expect(log[0]).toMatchObject({ what: "yêu cầu sửa cả việc", specimenIds: ["popover", "accordion"] });
+    } finally {
+      if (old === undefined) delete process.env.MOCKUP_DOC_ROOTS; else process.env.MOCKUP_DOC_ROOTS = old;
+    }
+  });
+
   async function approveDashboardV2() {
     const opts = { uiLabDir: await makeTempDir("lab-order-"), studioDir: await makeTempDir("studio-order-"), skipDocs: true };
     const dir = path.join(opts.uiLabDir, "App", "Dashboard");
