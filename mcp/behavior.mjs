@@ -1,11 +1,6 @@
 /**
  * How a touch sample behaves when a gesture is cut short, undone or done by key. Written for this catalog.
- * Only samples from the six trial batches that passed (24 pages each, same brief with and without the rules):
- * drag and swipe edge cases 97/124 -> 124/124; accordion, segmented control and tree 41/52 -> 52/52;
- * streaming answer, live status and step wizard 39/52 -> 50/52;
- * autosave and inline edit 22/32 -> 32/32 (the command palette was already full, so it has none);
- * mind map, offline banner and file dropzone 40/48 -> 48/48 (the dropzone gained one page only). Menus, toasts and loading buttons missed the bar twice, so they have no rules here;
- * add an id only after it passes the same trial.
+ * Only add samples that pass a blind comparison against the same brief without these rules.
  */
 const RULES = {
   "drag-commit": "Decide on release from where the finger is at that moment (offset plus current velocity), never from the farthest point it reached. Below the threshold, or when the drag is cancelled (pointercancel), spring back and change nothing. Lock to one axis after a few pixels so scrolling never triggers it.",

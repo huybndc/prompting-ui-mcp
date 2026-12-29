@@ -7,7 +7,7 @@
 // CLI: node mcp/patterns.mjs check "<UI Lab task folder>" <docs/mockups dir>...   exit 1 lists what to fix.
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const nfc = (s) => String(s ?? "").normalize("NFC");
@@ -100,7 +100,7 @@ export function checkTask(dir, docDirs, catalog) {
 
 export const loadCatalog = () => JSON.parse(readFileSync(path.join(HERE, "catalog.json"), "utf8"));
 
-if (process.argv[1] && import.meta.url === `file://${process.argv[1]}` && process.argv[2] === "check") {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href && process.argv[2] === "check") {
   const [dir, ...docs] = process.argv.slice(3);
   const problems = checkTask(dir, docs, loadCatalog());
   for (const p of problems) console.log(p);

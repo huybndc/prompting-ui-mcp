@@ -5,6 +5,9 @@ import path from "node:path";
 import { scanUiLab } from "@/lib/mockups-store";
 import { DELETE, POST } from "./route";
 
+// These tests play User's browser. Who counts as User: src/lib/caller.test.ts and tests/write-routes.test.ts.
+vi.mock("@/lib/caller", () => ({ whoCalls: async () => "user" }));
+
 const tempDirs: string[] = [];
 
 async function makeTempDir(prefix: string): Promise<string> {

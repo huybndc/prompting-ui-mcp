@@ -1,6 +1,6 @@
 [English](README.md) | **Tiếng Việt**
 
-# Prompting UI MCP (v0.3.0)
+# Prompting UI MCP (v0.4.0)
 
 Prompting cung cấp hai máy chủ MCP chạy cục bộ cho coding agent làm giao diện: tra mẫu, đọc mã mẫu, chụp màn hình ở nhiều kích thước và tự chạy bộ kiểm tra bố cục/điện thoại mà không cần dựng sẵn web server.
 
@@ -68,6 +68,7 @@ node mcp/studio-gate.mjs --url http://127.0.0.1:5173/dashboard --fail-on error
 
 ## Dữ liệu và quyền truy cập
 
+- Để duyệt mockup, lưu bộ mẫu hoặc đổi địa chỉ xem trước, mở Studio ngay trên máy Linux bằng trình duyệt cài cho toàn hệ thống, không bật tự động hóa hay gỡ lỗi từ xa. Studio kiểm tra kết nối qua `/proc` và chặn các thao tác này trên hệ điều hành khác hoặc qua proxy. MCP vẫn chụp ảnh và ghi nhận xét được. Nên chạy agent chưa tin cậy bằng tài khoản hệ điều hành riêng.
 - Chỉ mở API và chụp các trang trên máy của bạn (hoặc host khai trong `STUDIO_ALLOWED_HOSTS`). Chỉ chụp trang bạn có quyền xem.
 - Mặc định thư mục `.studio` trong repo lưu nhật ký, ảnh và nhận xét bất kể thư mục làm việc. Muốn đổi nơi lưu, đặt cùng một giá trị `STUDIO_DIR` cho cả hai máy chủ MCP và giao diện web (nếu bật).
 - Xem đầy đủ danh mục tính năng và công cụ MCP tại `docs/prompting-features.md`.

@@ -24,6 +24,7 @@ Prompting includes or adapts code from the projects below. Their licences requir
 ## Fragma UI - MIT License
 - Source: https://github.com/minh-kendo25/Fragma-UI
 - Referenced in: IME composition Enter-guard and fullwidth digit notes in `src/data/specimens.ts`, and the single Tab-stop radio-group rule for `segmented-control` in `mcp/behavior.mjs`. Wording is original; no source code was copied.
+- [Fragma UI examples](https://github.com/minh-kendo25/Fragma-UI/tree/c5887de845eac58268fde408c954eff5f1df14dc/src/pieces) - FilmContact and PrismFinder informed the thumbnail and caption checks for `layout-compare`. PhotoStack and FolioStack inspired the edge visibility and return-to-image checks for `lightbox-zoom`. No code or assets copied.
 - Copyright (c) 2026 Fragma UI contributors.
 
 ### MIT License (applies to Magic UI, HyperUI and Fragma UI parts)

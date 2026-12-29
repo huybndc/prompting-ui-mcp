@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { guardMockupWrite } from "@/lib/mockups-store";
 import { cleanApp, checkCaptureUrl, liveCandidates, pickLive } from "@/lib/studio";
 import { fileSrc, findHtmlFile, isOriginUp, launcherFor, readLauncher, servablePath, servableRoots } from "@/lib/studio-live";
 import { allowedHosts, listScreens, logEvent, readPrefs, setAppRoot } from "@/lib/studio-store";
@@ -32,6 +33,8 @@ export async function GET(request: Request) {
 
 /** Saves the app's root address ({ app, root }); root null forgets it. */
 export async function PUT(request: Request) {
+  const guard = await guardMockupWrite(request);
+  if (!guard.ok) return NextResponse.json({ error: guard.error, code: guard.code }, { status: guard.status });
   const body = await request.json().catch(() => null);
   const app = cleanApp(body?.app);
   if (!app) return NextResponse.json({ error: "Thiếu tên app" }, { status: 400 });

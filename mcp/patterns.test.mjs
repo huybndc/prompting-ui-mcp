@@ -54,3 +54,19 @@ test("đọc thư mục thật; ghi chú của việc khác không tính", () =>
     assert.deepEqual(checkTask(task, [docs], catalog), []);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("check reports missing notes even when installed in a path with spaces", async () => {
+  const { copyFileSync } = await import("node:fs");
+  const { spawnSync } = await import("node:child_process");
+  const dir = mkdtempSync(path.join(os.tmpdir(), "catalog check "));
+  try {
+    for (const file of ["patterns.mjs", "catalog.json"]) {
+      copyFileSync(new URL(file, import.meta.url), path.join(dir, file));
+    }
+    const run = spawnSync(process.execPath, [path.join(dir, "patterns.mjs"), "check", dir], {encoding: "utf8"});
+    assert.equal(run.status, 1);
+    assert.match(run.stdout, /docs\/mockups/);
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
+});

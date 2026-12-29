@@ -90,10 +90,10 @@ export const layouts = [
     id: "layout-compare", name: "Side-by-side review", nameVi: "Duyệt và so sánh",
     aliases: ["duyệt so sánh", "duyệt mockup", "so sánh", "compare", "comparison", "mockup review"],
     source: source("Prompting", "Nút Trả lời (14-12)", "_Selected-laptop-03-Bản 1.html"),
-    primary: "Xem ảnh so sánh ở giữa và trả lời trong cột phải mà vẫn thấy ảnh.",
+    primary: "Xem ảnh ở giữa và trả lời trong cột phải. Giữ màu gốc của ảnh nhỏ, viền ảnh đang xem và đánh dấu riêng bản sẽ gửi.",
     densityBudget: budget(["Dải ảnh thu nhỏ", "Cột trả lời"], "Gom lệnh sửa bằng công cụ khác và ẩn tệp vào menu của ảnh."),
     collapse: {
-      when: "Khi cột phải làm ảnh quá nhỏ, chuyển phần trả lời xuống dưới ảnh và gập ghi chú chưa dùng.",
+      when: "Khi mở cột trả lời, kiểm tra chiều rộng còn lại của ô ảnh. Nếu tên dài bị cắt, cho tên xuống dòng ngoài ảnh. Nếu ảnh quá nhỏ, chuyển phần trả lời xuống dưới và gập ghi chú chưa dùng.",
       keepVisible: "Giữ tên bản đang xem, lựa chọn bản, nơi nhận và nút Gửi cùng hiện khi cuộn ảnh.",
     },
   },

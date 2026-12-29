@@ -823,7 +823,7 @@ const RAW_SPECIMENS: Omit<SpecimenMeta, "tier" | "devices">[] = [
     ipa: "/ˈlaɪtbɑːks zuːm/",
     pronounce: "lightbox",
     description: "Ảnh thu nhỏ bay ra giữa và phóng lớn trên nền tối, bấm lần nữa thì bay về chỗ cũ.",
-    promptSnippet: "Open images in a lightbox that zooms the thumbnail into place (shared `layoutId`) over a dark backdrop; click to close.",
+    promptSnippet: "Open images in a lightbox that zooms the thumbnail into place (shared `layoutId`) over a dark backdrop. Click to close. Check that controls leave all four edges visible. In a gallery, close with Escape or the close button and return to the last image viewed. Keep the approval choice and draft intact.",
   },
   {
     id: "coachmark-tour",

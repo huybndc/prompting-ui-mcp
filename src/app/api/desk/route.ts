@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { appendDeskSpec } from "@/lib/desk-spec";
 import { deskBlock } from "@/lib/history";
+import { guardMockupWrite } from "@/lib/mockups-store";
 import type { ForgeAngle } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -9,6 +10,8 @@ export const dynamic = "force-dynamic";
 const ANGLES: ForgeAngle[] = ["direct", "architect", "qa", "review"];
 
 export async function POST(req: Request) {
+  const guard = await guardMockupWrite(req);
+  if (!guard.ok) return NextResponse.json({ error: guard.error, code: guard.code }, { status: guard.status });
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const markdown = typeof body?.markdown === "string" ? body.markdown.trim() : "";
   const input = typeof body?.input === "string" ? body.input : "";

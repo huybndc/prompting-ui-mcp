@@ -1,5 +1,6 @@
 import { densityReport } from "../../../../../mcp/density.mjs";
 import { NextResponse } from "next/server";
+import { readSigned } from "@/lib/caller";
 import {
   DEFAULT_STATE,
   DEVICE_IDS,
@@ -26,7 +27,7 @@ const resolveLocalUrl = (raw: string) =>
 
 export async function POST(request: Request) {
   const t0 = Date.now();
-  const body = await request.json().catch(() => null);
+  const body = await readSigned(request);
   const by = cleanName(body?.by) ?? undefined;
   const fail = (error: string) => {
     void logEvent({ op: "capture", ok: false, layoutWarnings: 0, by, app: body?.app, name: body?.name, state: body?.state, ms: Date.now() - t0, error });

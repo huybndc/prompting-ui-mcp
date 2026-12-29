@@ -8,6 +8,8 @@ import { GET, POST } from "./route";
 
 const { send } = vi.hoisted(() => ({ send: vi.fn() }));
 vi.mock("node:http", () => ({ request: send }));
+// These tests play User's browser. Who counts as User: src/lib/caller.test.ts and tests/write-routes.test.ts.
+vi.mock("@/lib/caller", () => ({ whoCalls: async () => "user" }));
 let root: string;
 let folder: string;
 let context: { params: Promise<{ id: string }> };

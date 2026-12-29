@@ -6,7 +6,7 @@ import { isKnownGap, otherKinds, searchAll, storedMatches } from "../mcp/search.
 const catalog = JSON.parse(readFileSync("mcp/catalog.json", "utf8"));
 const ids = (q: string, opts = {}) => searchAll(q, catalog, { limit: 4, ...opts }).map((r: { item: { id: string } }) => r.item.id);
 
-// Every search agents really made that returned nothing (log 28/11 - 23/12/2026) and still did on 25/12.
+// Previously empty searches from agent queries.
 const HAS_PATTERN: [string, string, string?][] = [
   ["autocomplete suggestion input", "multi-select-combobox"], ["smooth button feedback interaction", "tactile-press"],
   ["soft calm premium personal", "braun-silver"],
@@ -18,7 +18,7 @@ const HAS_PATTERN: [string, string, string?][] = [
   ["trạng thái thanh tiến độ cảnh báo cũ", "progress-bar"], ["options", "dropdown-menu"], ["status bar footer quota", "progress-bar"],
   ["settings", "layout-kit-base-web", "layout"], ["settings dialog", "layout-kit-base-web", "layout"],
   ["hero", "layout-kit-landing", "layout"], ["giới thiệu", "layout-kit-landing", "layout"],
-  // Empty in the before/after trial of 25/12 (six mockup jobs, Claude and Codex).
+  // Queries from mockup review.
   ["thinking", "typewriter-stream"], ["typing", "typewriter-stream"], ["unread", "mail"], ["digest", "mail"], ["library", "study"],
   // Used to answer with tabs and pagination because "badge" was read as "pill".
   ["badge", "status-pulse"], ["badge status pill", "status-pulse"],

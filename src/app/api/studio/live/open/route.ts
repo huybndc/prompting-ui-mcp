@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { NextResponse } from "next/server";
+import { guardMockupWrite } from "@/lib/mockups-store";
 import { isLoopbackHost, isRemoteRequest } from "@/lib/origin-guard";
 import { cleanApp } from "@/lib/studio";
 import { LAUNCHER_ENGINE, launcherFor, readLauncher } from "@/lib/studio-live";
@@ -15,6 +16,8 @@ export async function POST(request: Request) {
   if (!isLoopbackHost(request.headers.get("host")) || isRemoteRequest(request.headers)) {
     return NextResponse.json({ error: "Chỉ mở app được từ trình duyệt trên máy Windows." }, { status: 403 });
   }
+  const guard = await guardMockupWrite(request);
+  if (!guard.ok) return NextResponse.json({ error: guard.error, code: guard.code }, { status: guard.status });
   const body = await request.json().catch(() => null);
   const app = cleanApp(body?.app);
   const project = app ? launcherFor(await readLauncher(), app) : undefined;

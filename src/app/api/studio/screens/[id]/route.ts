@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readSigned } from "@/lib/caller";
 import { cleanName, cleanReview } from "@/lib/studio";
 import { logEvent, removeScreen, updateScreenReview } from "@/lib/studio-store";
 
@@ -13,7 +14,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const body = await request.json().catch(() => null);
+  const body = await readSigned(request);
   const by = cleanName(body?.by) ?? undefined;
   const review = cleanReview(body?.review ?? body, by);
   if (!review) return NextResponse.json({ error: "Thiếu nội dung review (comment)" }, { status: 400 });

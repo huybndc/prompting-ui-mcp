@@ -7,13 +7,16 @@ Bản danh mục các tính năng đang hoạt động của Prompting (hướng
 | ID | Mô tả | Vị trí chính |
 | --- | --- | --- |
 | `studio` | Xưởng UI `/studio`: chụp, lưu và xem thư viện màn hình 3 thiết bị | `src/app/studio/`, `src/app/api/studio/` |
-| `mockup-review` | Duyệt mockup, phản hồi và ghi yêu cầu sửa qua `/studio` và Desk | `src/app/api/mockups/`, `src/components/studio/` |
+| `mockup-review` | Duyệt mockup trong `/studio` trên Linux, chọn bản, ghi lý do sửa và trả lời phiên nhận | `src/app/api/mockups/`, `src/components/studio/` |
+| `mockup-filter` | Tìm việc theo tên và lọc theo thiết bị trong Duyệt mockup | `src/components/studio/MockupReviewTab.tsx` |
+| `mockup-write` | Kiểm tra quyền ghi của trình duyệt cục bộ trên Linux khi duyệt, trả lời và dọn mockup | `src/lib/caller.ts`, `src/lib/mockups-store.ts` |
+| `studio-live` | Xem app chạy thật hoặc mở bản HTML của UI Lab trong khung thiết bị | `src/app/api/studio/live/` |
 | `forge` | API `POST /api/forge` biến ý thô thành prompt 4 lớp (giữ để phục vụ Assistant, không còn giao diện web Forge) | `src/app/api/forge/` |
 | `groq-client` | Gọi Groq, đổi key dự phòng, tự chạy offline khi lỗi | `src/lib/groq.ts` |
 | `project-scan` | Quét dự án để lấy ngữ cảnh cho API | `src/app/api/project-scan/` |
-| `desk-handoff` | API gửi prompt sang Desk | `src/app/api/desk/` |
+| `desk-handoff` | Ghi prompt vào SPEC hoặc mở phiên mới qua API Desk | `src/app/api/desk/` |
 | `specimen-search` | Tìm specimen theo cảm giác và sinh nguồn `mcp/catalog.json` | `src/app/api/specimen-search/`, `src/data/specimens.ts` |
-| `catalog-sources` | Nguồn dữ liệu template, guardrail, thuật ngữ và App Kit cho catalog | `src/data/`, `src/lib/appkit*.ts` |
+| `catalog-sources` | Nguồn mẫu, quy tắc và App Kit cho catalog | `src/data/`, `src/lib/appkit*.ts` |
 
 ## Công cụ cho agent (MCP và CLI)
 
@@ -21,9 +24,10 @@ Mỗi công cụ MCP nằm trong `mcp/` và được mô tả trong `AGENTS.md`.
 
 | ID | Mô tả | Dấu hiệu trong code |
 | --- | --- | --- |
-| `mcp-ui-search` | Tra layout theo tên màn hoặc mật độ trước khi tìm specimen, App Kit và nguồn UI | `"ui_search"` |
+| `mcp-ui-search` | Tra bố cục, gu, mẫu và App Kit. Dùng `explore: true` để ưu tiên mẫu ít mở | `"ui_search"` |
 | `mcp-ui-recommend` | ĐANG THỬ: 2 thường dùng + 2 thử mới, điểm theo log/duyệt 30 ngày | `"ui_recommend"` |
-| `mcp-ui-get` | Xem ngân sách mật độ của layout, phần nên gập và thao tác phải giữ ngoài. Specimen có `codePath` | `"ui_get"` |
+| `mcp-ui-get` | Xem ngân sách mật độ của layout, phần nên gập và thao tác phải giữ ngoài. Mẫu có `codePath` và có thể kèm quy tắc thao tác `behavior` | `"ui_get"` |
+| `mockup-patterns` | Kiểm khai mẫu đã dùng và cách làm khác giữa các bản gửi duyệt | `mcp/patterns.mjs` |
 | `mcp-ui-kit` | Lấy màn, khối và brief 4 lớp của một App Kit | `"ui_kit"` |
 | `mcp-studio-capture` | Đo mật độ sau bước cuối và chụp trên 3 thiết bị, nhận `screenId` làm mốc | `"studio_capture"` |
 | `mcp-studio-upload` | Đưa ảnh tự chụp vào thư viện `/studio` | `"studio_upload"` |
@@ -33,11 +37,11 @@ Mỗi công cụ MCP nằm trong `mcp/` và được mô tả trong `AGENTS.md`.
 | `mcp-catalog-integrity` | Test khóa định dạng 1-space indent và hash SHA-256 chống lệch `mcp/catalog.json` | `mcp/catalog-integrity.test.mjs` |
 | `mcp-studio-review` | Agent tự nhận xét màn đã chụp | `"studio_review"` |
 | `mcp-studio-get-screen` | Xem lại ảnh đã lưu | `"studio_get_screen"` |
-| `mcp-studio-list` | Liệt kê app và màn đã lưu | `"studio_list_screens"` |
+| `mcp-studio-list` | Liệt kê app và tìm màn đã lưu theo tên hoặc trạng thái | `"studio_list_apps"`, `"studio_list_screens"` |
 | `mcp-studio-delete` | Xoá bản nháp hoặc ảnh hỏng | `"studio_delete"` |
 | `mcp-studio-coverage` | Đối chiếu luồng với màn đã chụp, chỉ chỗ còn thiếu | `"studio_coverage"` |
 | `mcp-studio-run-flow` | Chạy cả luồng nhiều nhánh bằng Playwright | `"studio_run_flow"` |
-| `mcp-studio-review-queue` | Đọc mockup User đã duyệt và yêu cầu sửa | `"studio_review_queue"` |
+| `mcp-studio-review-queue` | Đọc hàng chờ duyệt, bản đã chọn, phản hồi và yêu cầu sửa | `"studio_review_queue"` |
 
 - `ui_recommend` (ĐANG THỬ): MCP catalog gọi `mcp/recommend.mjs`, xếp 2 thường dùng + 2 thử mới theo điểm thuần.
 

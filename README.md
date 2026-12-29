@@ -1,6 +1,6 @@
 **English** | [Tiếng Việt](README.vi.md)
 
-# Prompting UI MCP (v0.3.0)
+# Prompting UI MCP (v0.4.0)
 
 Prompting gives coding agents two local MCP servers for UI work. An agent can find a pattern, read the implementation, capture the result at different screen sizes, and run automated layout/mobile checks without needing a separate web server.
 
@@ -68,6 +68,7 @@ node mcp/studio-gate.mjs --url http://127.0.0.1:5173/dashboard --fail-on error
 
 ## Local data and access
 
+- To approve mockups, save presets or change live preview settings, open Studio directly on the Linux host in a system-installed browser without automation or remote debugging. Studio checks the connection through `/proc`. These writes are blocked on other platforms and through proxies. MCP capture and review notes still work. Use a separate OS account for untrusted agents.
 - Keep the API and captured targets on loopback (or explicit `STUDIO_ALLOWED_HOSTS`). Only capture pages you have permission to inspect.
 - The default `.studio` directory inside the repository holds logs, screenshots and review notes regardless of working directory. To move it, set the same `STUDIO_DIR` for both MCP servers and the optional web viewer.
 - See `docs/prompting-features.md` for the full feature and MCP tool inventory.

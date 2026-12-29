@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readSigned } from "@/lib/caller";
 import { DEVICE_IDS, cleanName, cleanNote, isDeviceId, type CaptureStepReport, type DeviceId, type Screen } from "@/lib/studio";
 import { buildFlowRunPlan, findFlowSpec } from "@/lib/studio-flow-runner";
 import { loadStudioFlows } from "@/lib/studio-flows-store";
@@ -25,7 +26,7 @@ type BranchRunOutcome = {
 
 export async function POST(request: Request) {
   const t0 = Date.now();
-  const body = await request.json().catch(() => null);
+  const body = await readSigned(request);
   const by = cleanName(body?.by) ?? undefined;
   const app = typeof body?.app === "string" ? body.app.trim() : "";
   const flowQuery = typeof body?.flow === "string" ? body.flow.trim() : "";

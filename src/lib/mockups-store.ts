@@ -13,6 +13,7 @@ import {
   type MockupActor,
   type MockupAuthStatus,
 } from "./origin-guard";
+import { whoCalls } from "./caller";
 import {
   addSelectedPrefix,
   SELECTED_PREFIX,
@@ -112,20 +113,29 @@ export async function guardMockupRead(
   const res = isMockupReadAllowed(request.headers, allowedHosts);
   if (!res.ok) return res;
   const authStatus = getMockupAuthStatus(request.headers, authConfig.approvers);
+  if (authStatus.canWrite && (authStatus.via !== "loopback" || process.platform !== "linux")) {
+    authStatus.canWrite = false;
+    authStatus.reason = "Chỉ duyệt được trên máy Linux chạy Studio.";
+  }
   return { ok: true, authStatus };
 }
 
+/** For every route only User may use, in /api/mockups and elsewhere. */
 export async function guardMockupWrite(
   request: Request,
   studioDirOverride?: string,
 ): Promise<GuardResult<{ actor: MockupActor }>> {
   const { allowedHosts, authConfig } = await resolveAllowedHosts(studioDirOverride);
-  return checkMockupWriteGuard({
+  const guard = checkMockupWriteGuard({
     headers: request.headers,
     allowedHosts,
     approvers: authConfig.approvers,
     requireJson: true,
   });
+  if (!guard.ok) return guard;
+  const caller = await whoCalls(request.headers, guard.actor.via === "remote");
+  if (caller === "user") return guard;
+  return { ok: false, status: 403, code: "local_browser_required", error: "Mở Studio trên máy Linux bằng trình duyệt thường để thực hiện thao tác này." };
 }
 
 let reviewChain: Promise<unknown> = Promise.resolve();
@@ -702,7 +712,7 @@ export function logMockupReply(
 
 /**
  * What User judged, copied into the review itself. Folders move to Completed or get deleted, and the task id is a
- * hash of the path, so a link worked out later is lost: all 36 reviews before 25/12/2026 had lost their folder.
+ * hash of the path, so a link worked out later is lost.
  */
 async function reviewEvidence(task: MockupTask | undefined, fileName: string, wholeTask: boolean) {
   if (!task) return {};

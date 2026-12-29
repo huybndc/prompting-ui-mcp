@@ -9,6 +9,7 @@
 // - GET also requires allowed Host and rejects Origin: null / cross-site fetches;
 // - writes require allowed Host, valid same-origin Origin, application/json, AND when arriving
 //   over remote/proxy, require X-Proxy-User-Login to match .studio/mockup-auth.json approvers.
+// Headers alone prove nothing on this machine: guardMockupWrite also checks the calling process (caller.ts).
 
 const SAFE = new Set(["GET", "HEAD", "OPTIONS"]);
 

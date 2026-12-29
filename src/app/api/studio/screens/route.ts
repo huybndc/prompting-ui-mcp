@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readSigned } from "@/lib/caller";
 import {
   DEFAULT_STATE,
   MAX_PNG_BYTES,
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 /** Upload a PNG made elsewhere (e.g. an agent driving Playwright through a multi-step flow). */
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => null);
+  const body = await readSigned(request);
   const by = cleanName(body?.by) ?? undefined;
   const fail = (error: string) => {
     void logEvent({ op: "upload", ok: false, by, app: body?.app, name: body?.name, state: body?.state, error });
@@ -60,8 +61,10 @@ export async function POST(request: Request) {
 /** Delete screens by id, ids, or app + name/state/device filter (never wipes a whole app accidentally). */
 export async function DELETE(request: Request) {
   const url = new URL(request.url);
-  const body = await request.json().catch(() => null);
-  const by = cleanName(body?.by ?? url.searchParams.get("by")) ?? undefined;
+  const body = await readSigned(request);
+  const query = url.searchParams.get("by");
+  // User's name counts only in the body, where readSigned has checked that it is his browser.
+  const by = cleanName(body?.by ?? (query?.trim().toLowerCase() === "user" ? null : query)) ?? undefined;
 
   const rawDevice = body?.device ?? url.searchParams.get("device") ?? undefined;
   const filter = {
