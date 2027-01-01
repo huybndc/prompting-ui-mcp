@@ -112,14 +112,14 @@ async function runCli(argv) {
       httpErrors.push({ url, status: 0, error: err instanceof Error ? err.message : String(err) });
       continue;
     }
-    const { rows, layout, phone, marks } = await detectWithDensity(runDetect({ cli, browser, url, scope: opts.scope }), {
-      url, app: opts.app, dir: STUDIO_DIR, browser, allowed,
+    const { rows, layout, phone, marks, centerMs } = await detectWithDensity(runDetect({ cli, browser, url, scope: opts.scope }), {
+      url, app: opts.app, dir: STUDIO_DIR, browser, allowed, scope: opts.scope,
     });
     const mobile = phone ? [...phoneFindings(phone, opts.scope), ...marksFindings(marks, opts.scope)] : [];
     const analysis = analyzeFindings([...rows, ...mobile], {
       url, app: opts.app, limit: opts.limit, firstScan: true, measured: layout.measured,
     });
-    results.push({ url, ...analysis, phoneChecked: Boolean(phone), layoutWarnings: layout.warnings.length });
+    results.push({ url, ...analysis, centerMs, phoneChecked: Boolean(phone), layoutWarnings: layout.warnings.length });
   }
 
   const gate = evaluateGate(results, { failOn: opts.failOn });
@@ -131,7 +131,7 @@ async function runCli(argv) {
       checkedUrls: targets.length,
       httpErrors,
       results: results.map((r) => ({
-        url: r.url, total: r.findings.length, ignored: r.ignored, phoneChecked: r.phoneChecked, topFixes: r.topFixes, layoutWarnings: r.layoutWarnings,
+        url: r.url, total: r.findings.length, ignored: r.ignored, phoneChecked: r.phoneChecked, centerMs: r.centerMs, topFixes: r.topFixes, layoutWarnings: r.layoutWarnings,
       })),
     }, null, 2));
   } else {

@@ -165,3 +165,52 @@ it("đo điện thoại trên URL thật, gộp lỗi với Impeccable trước 
     server.close();
   }
 });
+
+it("cảnh báo lệch tâm theo khổ đang quét, kể cả khi hộp SVG vẫn ở giữa", async () => {
+  const server = createServer((_, res) => {
+    res.setHeader("content-type", "text/html; charset=utf-8");
+    res.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+      <style>
+        body { display:flex; gap:12px; flex-wrap:wrap }
+        .box { background:#ddd; display:grid; place-items:center; width:64px; height:64px; font:600 32px Inter }
+        .num { width:47px; height:47px; border-radius:50%; font:820 28px/60px Inter; letter-spacing:-1.6px }
+        button { width:120px; height:48px; font:18px "Noto Sans"; display:flex; justify-content:center; align-items:center }
+        @media(min-width:600px) { .num {line-height:1} #save {padding-right:34px} }
+        @media(max-width:599px) { #icon svg {transform:translateY(-9px)} }
+      </style>
+      ${[1,2,3].map(n => `<div class="box num" id="n${n}">${n}</div>`).join("")}
+      <button id="save">Lưu</button>
+      <div id="icon" class="box"><svg width="32" height="32"><circle cx="16" cy="16" r="10"/></svg></div>
+      <div id="inside" class="box"><svg width="48" height="48" viewBox="0 0 24 24"><rect x="13" y="8" width="8" height="8"/></svg></div>
+      <button>Ứng dụng</button><button>gaps</button><div class="box">Ộ</div><div class="box">gp</div>
+      <button><svg width="32" height="32"><circle cx="16" cy="16" r="8"/></svg>Gửi</button>
+      <div class="box"><svg width="40" height="40"><polygon points="22,5 39,20 22,35"/></svg></div>
+      <button style="justify-content:flex-start">Trái</button><button>Hai<br>dòng</button>
+      <div style="opacity:0"><span class="box num">1</span></div>`);
+  });
+  await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+  const scan = new Client({ name: "center-test", version: "1" });
+  try {
+    await scan.connect(new StdioClientTransport({
+      command: process.execPath, args: ["mcp/studio.mjs"],
+      env: { STUDIO_DIR: dir, IMPECCABLE_CLI: join(dir, "detect.cjs"), IMPECCABLE_BROWSER: findBrowser() },
+    }));
+    const url = "http://127.0.0.1:" + (server.address() as AddressInfo).port + "/clean";
+    const response = await scan.callTool({ name: "studio_check", arguments: { url } });
+    const out = (response.content as { text: string }[])[0].text;
+    expect.soft(out).toContain("[warning] center-text (4 chỗ)");
+    expect.soft(out).toContain("[warning] center-icon (3 chỗ)");
+    expect.soft(out).toMatch(/#n1.*402×874.*xuống.*px.*%/);
+    expect.soft(out).toMatch(/#save.*1280×800.*trái.*px.*%/);
+    expect.soft(out).toMatch(/#icon.*402×874.*lên.*px/);
+    expect.soft(out).toMatch(/#inside.*phải.*px/);
+    const log = JSON.parse((await readFile(join(dir, "log.jsonl"), "utf8")).trim().split("\n").at(-1)!);
+    expect(log.centerMs).toBeGreaterThan(0);
+    const type = await scan.callTool({ name: "studio_check", arguments: { url, scope: "type" } });
+    expect(type.isError).toBeFalsy();
+    expect(JSON.stringify(type.content)).not.toContain("center-");
+  } finally {
+    await scan.close();
+    server.close();
+  }
+});

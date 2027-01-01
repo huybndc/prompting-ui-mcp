@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { checkTargetUrl } from "./design-check.mjs";
 import { densityReport, measureDensity } from "./density.mjs";
+import { centerFindings, inspectCenters } from "./center-check.mjs";
 import { inspectMarks } from "./marks-check.mjs";
 import { inspectPhone, phoneViewport, watchErrors } from "./phone-check.mjs";
 
@@ -19,7 +20,7 @@ async function readScreens(dir) {
   }
 }
 
-async function inspect({ url, compareUrl, capturedId, screenId, dir, app, browser, allowed }, signal, state) {
+async function inspect({ url, compareUrl, capturedId, screenId, dir, app, browser, allowed, scope }, signal, state) {
   const screens = capturedId || screenId ? await readScreens(dir) : [];
   const find = id => id && screens.find(s => s.id === id && (!app || s.app.toLowerCase() === app.trim().toLowerCase()));
   const shot = find(capturedId);
@@ -60,8 +61,28 @@ async function inspect({ url, compareUrl, capturedId, screenId, dir, app, browse
       const loaded = await pending;
       if (loaded) state[key] = await measureDensity(loaded.page);
     }
+    async function centers(page, key) {
+      if (scope === "type" || !checkTargetUrl(page.url(), allowed).ok) return;
+      const start = performance.now();
+      const data = await page.evaluate(inspectCenters).catch(() => null);
+      if (data) {
+        state[key] = centerFindings(data);
+        state.centerMs += performance.now() - start;
+      }
+    }
+    // Giữ nguyên thời điểm đo mật độ. Chờ trang ổn định song song với điện thoại.
+    const samePhone = device?.device === "iphone";
+    const current = !capturedId && (samePhone ? livePhone : visit(url, { width, height }, mobile));
+    async function checkCurrent() {
+      const loaded = await current;
+      if (loaded) {
+        await loaded.page.waitForTimeout(SETTLE_MS);
+        await centers(loaded.page, "currentCenters");
+      }
+    }
     const density = Promise.all([
-      !capturedId && measure("current", device?.device === "iphone" ? livePhone : visit(url, { width, height }, mobile)),
+      current && measure("current", current),
+      current && !samePhone && scope !== "type" && checkCurrent(),
       compareUrl && (!capturedId || shot?.density) && measure("base", visit(compareUrl, { width, height }, mobile)),
     ]);
     const loaded = await livePhone;
@@ -71,6 +92,7 @@ async function inspect({ url, compareUrl, capturedId, screenId, dir, app, browse
       if (checkTargetUrl(page.url(), allowed).ok) {
         state.phone = { ...await page.evaluate(inspectPhone, phone), errors };
         state.marks = await page.evaluate(inspectMarks);
+        await centers(page, "phoneCenters");
       }
     }
     state.phoneDone();
@@ -84,7 +106,7 @@ async function inspect({ url, compareUrl, capturedId, screenId, dir, app, browse
 export async function detectWithDensity(detect, options) {
   const controller = new AbortController();
   const { promise: phoneReady, resolve: phoneDone } = Promise.withResolvers();
-  const state = { phoneDone };
+  const state = { phoneDone, centerMs: 0 };
   const inspection = inspect(options, controller.signal, state).catch(() => phoneDone());
   let timer;
   try {
@@ -97,7 +119,11 @@ export async function detectWithDensity(detect, options) {
     await Promise.race([inspection, new Promise(resolve => {
       timer = setTimeout(resolve, EXTRA_MS);
     })]);
-    return { rows, layout: densityReport(state.current, state.base), phone: state.phone, marks: state.marks };
+    return {
+      rows: [...rows, ...(state.currentCenters ?? []), ...(state.phoneCenters ?? [])],
+      centerMs: state.currentCenters || state.phoneCenters ? +state.centerMs.toFixed(2) : null,
+      layout: densityReport(state.current, state.base), phone: state.phone, marks: state.marks,
+    };
   } finally {
     clearTimeout(timer);
     controller.abort();

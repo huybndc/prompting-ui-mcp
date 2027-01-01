@@ -1,14 +1,18 @@
 [English](README.md) | **Tiếng Việt**
 
-# Prompting UI MCP (v0.4.0)
+# Prompting UI MCP (v0.5.0)
 
 Prompting cung cấp hai máy chủ MCP chạy cục bộ cho coding agent làm giao diện: tra mẫu, đọc mã mẫu, chụp màn hình ở nhiều kích thước và tự chạy bộ kiểm tra bố cục/điện thoại mà không cần dựng sẵn web server.
 
 ![Prompting UI MCP với biểu đồ có nút chọn khoảng thời gian, các công tắc và hai mẫu hiệu ứng nền trong Catalog](docs/images/01-cover.png)
 
-- **prompting-catalog** tìm 37 bố cục, 161 mẫu tương tác, 29 bộ màn hình App Kit, 15 template và 12 tài nguyên UI bằng tiếng Việt hoặc tiếng Anh, gợi ý sang loại khác khi loại đang lọc trống, và trả kèm quy tắc hành vi (`behavior`) đã thử nghiệm cho 17 mẫu tương tác qua `ui_get`. Sau khi cài có thể chạy hoàn toàn offline.[^catalog]
+[![Prompting chuyển động - Khung ngắm tìm mẫu, ráp bốn app, rồi bắt chữ đè, nút quá nhỏ, tràn màn, dấu bị cắt và nhãn lệch tâm](docs/images/prompting-intro.webp)](docs/images/prompting-intro.mp4)
+
+[Xem phim giới thiệu 43 giây có tiếng](docs/images/prompting-intro.mp4). Các mẫu lấy từ Catalog, và Studio bắt được cả năm lỗi cài sẵn. Prompting chỉ ra lỗi, agent của bạn là bên sửa.[^music]
+
+- **prompting-catalog** tìm 37 bố cục, 161 mẫu tương tác, 29 bộ màn hình App Kit, 15 template và 12 tài nguyên UI bằng tiếng Việt hoặc tiếng Anh, gợi ý sang loại khác khi loại đang lọc trống, và trả kèm quy tắc hành vi (`behavior`) đã thử nghiệm cho 17 mẫu tương tác qua `ui_get`.[^behavior] Sau khi cài có thể chạy hoàn toàn offline.[^catalog]
 - **prompting-studio** chụp trang ở 3 kích thước thiết bị, lưu từng phiên bản, kiểm độ phủ luồng và trả ảnh cho agent xem lại. **Chạy độc lập trong tiến trình trên Node.js 24** - không bắt buộc bật server Next.js (tự dùng `PROMPTING_URL` nếu giao diện `/studio` đang chạy).
-- **`studio_check` và cổng kiểm CLI** quét trang bằng Impeccable + kiểm điện thoại (vùng bấm, cỡ chữ ô nhập, tràn ngang, chồng chữ, dấu tiếng Việt chạm dòng hoặc bị cắt, lỗi console), xếp hạng **3 việc cần sửa trước** theo độ nặng, và kèm cổng kiểm dòng lệnh `mcp/studio-gate.mjs` cho CI hoặc hook nghiệm thu.
+- **`studio_check` và cổng kiểm CLI** quét trang bằng Impeccable + kiểm điện thoại (vùng bấm, cỡ chữ ô nhập, tràn ngang, chồng chữ, nhãn và biểu tượng lệch tâm, dấu tiếng Việt chạm dòng hoặc bị cắt, lỗi console), xếp hạng **3 việc cần sửa trước** theo độ nặng, và kèm cổng kiểm dòng lệnh `mcp/studio-gate.mjs` cho CI hoặc hook nghiệm thu.
 
 ## Kết nối Catalog
 
@@ -82,4 +86,6 @@ node mcp/studio-gate.mjs --url http://127.0.0.1:5173/dashboard --fail-on error
 Quang Huy Dao at Chung-Ang University - huybndc@gmail.com
 
 [^catalog]: Repo có sẵn `mcp/catalog.json` (được khóa định dạng và hash bằng `mcp/catalog-integrity.test.mjs`). Nếu sửa dữ liệu mẫu, chạy `npm run catalog` để cập nhật.
+[^behavior]: Trong thử nghiệm của chúng tôi, trang do hai coding agent dựng đạt 97/124 phép kiểm kéo và vuốt khó khi không có quy tắc, và 124/124 khi có. Các phép kiểm nhắm đúng những tình huống mà quy tắc nhắc tới. Nhóm mẫu không đạt ngưỡng thì quy tắc không được đưa vào.
+[^music]: Nhạc tạo bằng Google Lyria.
 [^api]: Chế độ độc lập cần Node.js >= 22.15 (khuyên dùng Node 24). Bộ kiểm giao diện cần Chromium và Impeccable 4.1.0; nếu cài Impeccable ngoài bộ nhớ đệm npx, đặt `IMPECCABLE_CLI` trỏ tới tệp CLI.

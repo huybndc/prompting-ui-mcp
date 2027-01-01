@@ -1,14 +1,18 @@
 **English** | [Tiếng Việt](README.vi.md)
 
-# Prompting UI MCP (v0.4.0)
+# Prompting UI MCP (v0.5.0)
 
 Prompting gives coding agents two local MCP servers for UI work. An agent can find a pattern, read the implementation, capture the result at different screen sizes, and run automated layout/mobile checks without needing a separate web server.
 
 ![Prompting UI MCP with a segmented chart control, toggle switches and two shader patterns from Catalog](docs/images/01-cover.png)
 
-- **prompting-catalog** searches 37 layouts, 161 specimens, 29 app kits, 15 templates and 12 UI resources in English or Vietnamese, suggests matching kinds when a filtered search is empty, and returns tested `behavior` edge-case rules in `ui_get` for 17 interactive patterns. Works offline after installation.[^catalog]
+[![Prompting in motion - A viewfinder finds a pattern, assembles four apps, then catches overlapping text, a tiny button, overflow, a clipped accent and an off-center label](docs/images/prompting-intro.webp)](docs/images/prompting-intro.mp4)
+
+[Watch the 43-second intro with sound](docs/images/prompting-intro.mp4). The specimens come from Catalog, and Studio caught all five planted issues. Prompting reports issues. Your agent makes the fixes.[^music]
+
+- **prompting-catalog** searches 37 layouts, 161 specimens, 29 app kits, 15 templates and 12 UI resources in English or Vietnamese, suggests matching kinds when a filtered search is empty, and returns tested `behavior` edge-case rules in `ui_get` for 17 interactive patterns.[^behavior] Works offline after installation.[^catalog]
 - **prompting-studio** captures pages at 3 device sizes, saves versions, tracks flow coverage, and returns screenshots for review. **Runs standalone in-process on Node.js 24** - no Next.js dev server required (automatically uses `PROMPTING_URL` if the `/studio` web viewer is running).
-- **studio_check & CLI gate** scan live pages with Impeccable + phone checks (tap targets, input font size, horizontal overflow, overlap, Vietnamese diacritics clipping/collision, console errors), rank the **top 3 fixes to address first**, and ship a standalone CLI gate (`mcp/studio-gate.mjs`) for CI or agent acceptance hooks.
+- **studio_check & CLI gate** scan live pages with Impeccable + phone checks (tap targets, input font size, horizontal overflow, overlap, off-center labels and icons, Vietnamese diacritics clipping/collision, console errors), rank the **top 3 fixes to address first**, and ship a standalone CLI gate (`mcp/studio-gate.mjs`) for CI or agent acceptance hooks.
 
 ## Connect Catalog
 
@@ -82,4 +86,6 @@ node mcp/studio-gate.mjs --url http://127.0.0.1:5173/dashboard --fail-on error
 Quang Huy Dao at Chung-Ang University - huybndc@gmail.com
 
 [^catalog]: The source tree includes `mcp/catalog.json` (verified by `mcp/catalog-integrity.test.mjs`). Run `npm run catalog` after editing catalog sources.
+[^behavior]: In our own tests, pages built by two coding agents passed 97 of 124 hard drag and swipe checks without these rules and 124 of 124 with them. The checks target the cases the rules describe. Rules for pattern groups that missed our bar were left out.
+[^music]: Music generated with Google Lyria.
 [^api]: Standalone mode requires Node.js >= 22.15 (Node 24 recommended). Checks run locally with Chromium and Impeccable 4.1.0; if Impeccable is outside the npx cache, set `IMPECCABLE_CLI` to its CLI path.

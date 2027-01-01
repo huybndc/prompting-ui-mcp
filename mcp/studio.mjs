@@ -387,7 +387,7 @@ server.registerTool(
   "studio_check",
   {
     description:
-      "Sau studio_capture, quét URL bằng Impeccable và kiểm điện thoại (vùng bấm, cỡ chữ ô nhập, tràn ngang, chồng chữ, console). Gom lỗi nặng trước, báo mật độ riêng. Chỉ localhost hoặc STUDIO_ALLOWED_HOSTS.",
+      "Sau studio_capture, quét URL bằng Impeccable và kiểm điện thoại (vùng bấm, cỡ chữ ô nhập, tràn ngang, chồng chữ, console). Cảnh báo chữ hoặc biểu tượng lệch tâm trong nút và danh hiệu ở từng khổ quét trực tiếp. Gom lỗi nặng trước, báo mật độ riêng. Chỉ localhost hoặc STUDIO_ALLOWED_HOSTS.",
     inputSchema: {
       url: z.string().describe("Trang cần chấm, ví dụ http://localhost:3000/studio"),
       app: z.string().trim().optional().describe("Lọc theo design system của Assistant, Desk, Notes hoặc Prompting"),
@@ -424,8 +424,8 @@ server.registerTool(
     }
     try {
       const first = firstScan(url, app, scope);
-      const { rows, layout, phone, marks } = await detectWithDensity(runDetect({ cli, browser, url: target.url, scope }), {
-        url: target.url, app, capturedId, compareUrl: compare?.url, screenId, dir: STUDIO_DIR, browser, allowed,
+      const { rows, layout, phone, marks, centerMs } = await detectWithDensity(runDetect({ cli, browser, url: target.url, scope }), {
+        url: target.url, app, capturedId, compareUrl: compare?.url, screenId, dir: STUDIO_DIR, browser, allowed, scope,
       });
       const mobile = phone ? [...phoneFindings(phone, scope), ...marksFindings(marks, scope)] : [];
       const { summary, findings, ignored } = analyzeFindings([...rows, ...mobile], {
@@ -436,7 +436,7 @@ server.registerTool(
         bySeverity[severity === "error" || severity === "warning" ? severity : "info"]++;
       }
       const total = findings.length;
-      await log({ ok: true, findings: total, total, techErrors: total, phoneErrors: phone ? mobile.length : null, bySeverity, ignored, layoutWarnings: layout.warnings.length });
+      await log({ ok: true, findings: total, total, techErrors: total, centerMs, phoneErrors: phone ? mobile.length : null, bySeverity, ignored, layoutWarnings: layout.warnings.length });
       return text([summary, phone ? "" : "Chưa kiểm được điện thoại", capturedId ? "Kỹ thuật quét URL - mật độ theo ảnh " + capturedId : "", layout.text].filter(Boolean).join("\n"));
     } catch (err) {
       const error = err instanceof Error ? err.message : String(err);

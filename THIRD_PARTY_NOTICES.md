@@ -49,6 +49,10 @@ Next.js downloads these fonts from Google Fonts at build time and serves them lo
 
 The images use Plus Jakarta Sans, Inter, JetBrains Mono and Lucide icons. The cover and the sample playlist feature effects rendered with Paper Shaders. The playlist uses fictional tracks and artists.
 
+## Intro film
+
+The film uses Prompting specimens and App Kit blocks with sample data, Inter, Cascadia Mono (SIL Open Font License 1.1) and Lucide icons. Music generated with Google Lyria. Sound recordings by HeinzBBQ, diako93 and aGreenGuy on Freesound (CC0 1.0).
+
 ## Libraries and data
 
 - Next.js, React, React DOM, server-only and Framer Motion (MIT) render the interface.
